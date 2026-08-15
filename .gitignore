@@ -1,5 +1,11 @@
 HELP.md
 target/
+build/
+out/
+bin/
+*.class
+*.log
+logs/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -14,10 +20,11 @@ target/
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
+.vscode/
 
 ### NetBeans ###
 /nbproject/private/
@@ -25,4 +32,17 @@ target/
 /dist/
 /nbdist/
 /.nb-gradle/
+
+### OS files ###
+.DS_Store
+Thumbs.db
+
+### Environment files ###
 .env
+.env.*
+!.env.example
+
+### Temporary files ###
+*.tmp
+*.swp
+*.swo
