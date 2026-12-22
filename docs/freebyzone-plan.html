@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreebyZone: business idea and build plan</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#17231d;--soft:#55645b;--line:#d5dcd6;--brand:#0c6b4a;--tint:#e2f0e8;--warn:#8a4b00;--warnbg:#fdf0dc}
+@media(prefers-color-scheme:dark){:root{--bg:#111815;--card:#1a2320;--ink:#e9efeb;--soft:#a5b3ab;--line:#33403a;--brand:#6fd0a5;--tint:#1d3a2e;--warn:#f2c078;--warnbg:#3a2b14}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main,header .in,nav .in{max-width:1000px;margin:auto;padding:0 20px}
+header{padding:56px 0 32px}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:0 0 14px;max-width:18ch;text-wrap:balance}
+header p{font-size:1.15rem;color:var(--soft);max-width:62ch;margin:0}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);border-block:1px solid var(--line)}
+nav .in{display:flex;gap:22px;overflow-x:auto}
+nav a{color:var(--ink);text-decoration:none;padding:12px 0;white-space:nowrap}
+nav a:hover{color:var(--brand);text-decoration:underline}
+section{padding:44px 0 8px;scroll-margin-top:44px}
+h2{font-size:1.65rem;line-height:1.25;margin:0 0 8px}
+h3{font-size:1.08rem;margin:0 0 6px}
+p{max-width:70ch}
+.lead{color:var(--soft);margin:0 0 20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card p{margin:0 0 8px}.card p:last-child{margin:0}
+.card ul,.card ol{margin:0;padding-left:20px}.card li{margin:5px 0}
+.ticket{border-top:0;border-radius:0 0 10px 10px;position:relative;margin-top:4px}
+.ticket::before{content:"";position:absolute;inset:-4px -1px auto;border-top:4px dashed var(--brand)}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;padding:1px 9px;border-radius:5px;background:var(--tint);color:var(--brand)}
+.tag.todo{background:var(--warnbg);color:var(--warn)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:16px 0}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:11px 16px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.flow{list-style:none;margin:16px 0;padding:0}
+.flow>li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:30px;position:relative}
+.flow>li:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-29px;color:var(--soft)}
+.flow span{color:var(--soft)}
+.flow .pair{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));background:none;border:0;padding:0}
+.mods{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.mods span{background:var(--tint);color:var(--ink);border-radius:5px;padding:2px 9px;font-size:.92rem}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border:0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--bg);display:grid;place-items:center;font-weight:600}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font:14px/1.55 Consolas,monospace}
+code{font-family:Consolas,monospace;font-size:.93em}
+footer{padding:36px 0 56px;color:var(--soft)}
+@media print{nav{display:none}.card,.flow li,tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>FreebyZone: business idea and build plan</h1>
+<p>Shops, companies and organisations publish offers, either in their own branded room or on the common dashboard. People find those offers, claim them fairly, and use them at the shop with a QR code.</p>
+</div></header>
+<nav aria-label="Sections"><div class="in">
+<a href="#idea">Idea</a><a href="#offers">Offers</a><a href="#packages">Packages</a><a href="#money">Income</a><a href="#rules">Rules</a><a href="#architecture">Architecture</a><a href="#claims">Claims</a><a href="#draws">Draws</a><a href="#build">Build plan</a><a href="#decide">To decide</a>
+</div></nav>
+<main>
+
+<section id="idea">
+<h2>The idea</h2>
+<p class="lead">Shops pay for real visits. Users get honest offers without long waits.</p>
+<div class="grid">
+<div class="card"><h3>For shops</h3><ul><li>Their own branded room with a package, or free publishing on the common dashboard</li><li>New customers through the door</li><li>Reports on visits and returning customers</li></ul></div>
+<div class="card"><h3>For users</h3><ul><li>Real offers from verified shops</li><li>A fair chance, even on slow internet</li><li>A clear answer after every tap</li></ul></div>
+<div class="card"><h3>Suggested first product: Quiet Hours</h3><p>A café is empty on Tuesday from 2 to 5 PM. It offers 20 free coffees for those hours, and nearby users are notified.</p><p>Shops have quiet hours every week, so income isn't limited to holidays.</p></div>
+</div>
+</section>
+
+<section id="offers">
+<h2>Three kinds of offer</h2>
+<p class="lead">The type decides how people get the offer. It is set before the offer opens and doesn't change.</p>
+<div class="grid">
+<div class="card ticket"><h3>Open</h3><p>20% off until Sunday</p><p>No stock limit. Everyone who qualifies can claim.</p></div>
+<div class="card ticket"><h3>Instant</h3><p>500 free coffees</p><p>Claim while stock lasts, with live stock shown.</p></div>
+<div class="card ticket"><h3>Draw</h3><p>100 gifts for 10,000 people</p><p>Enter any time before closing. Winners are picked at random.</p></div>
+</div>
+<h3 style="margin-top:28px">What a user goes through</h3>
+<div class="scroll"><table>
+<thead><tr><th>Step</th><th>What happens</th><th>What the user sees</th></tr></thead>
+<tbody>
+<tr><td>Sign up</td><td>Phone number is verified once</td><td>“You're ready to claim offers”</td></tr>
+<tr><td>Browse</td><td>Stock, end time and conditions are visible</td><td>Offers nearby, no waiting</td></tr>
+<tr><td>Claim or enter</td><td>The system checks the rules and saves the result</td><td>Claimed, Entered, Sold out or Not eligible</td></tr>
+<tr><td>Visit</td><td>Staff scan a single-use QR code</td><td>“Redeemed”</td></tr>
+<tr><td>Didn't get it</td><td>Similar available offers are suggested</td><td>Something they can claim now</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="packages">
+<h2>Two ways to publish</h2>
+<p class="lead">Every verified shop can publish. A package adds its own room and premium features.</p>
+<div class="scroll"><table>
+<thead><tr><th>Feature</th><th>Common dashboard (free)</th><th>Own room (package)</th></tr></thead>
+<tbody>
+<tr><td>Where offers appear</td><td>Shared offers page</td><td>Own room and the shared offers page</td></tr>
+<tr><td>Publishing</td><td>Normal, with a limit on live offers</td><td>Any time while the package is active</td></tr>
+<tr><td>Branding</td><td>Shop name and logo</td><td>Own page, banner, colours and link</td></tr>
+<tr><td>Followers and alerts</td><td>No</td><td>Users can follow the room and get new-offer alerts</td></tr>
+<tr><td>Reports</td><td>Number of claims and visits</td><td>Returning customers and busy hours</td></tr>
+<tr><td>Automatic campaigns</td><td>No</td><td>Yes, such as weekly Quiet Hours</td></tr>
+<tr><td>Verification, safe claims, QR codes</td><td>Yes</td><td>Yes</td></tr>
+</tbody></table></div>
+<div class="card"><h3>When a package ends</h3><ul><li>The room is hidden, not deleted, and returns if the shop renews.</li><li>Live offers move to the common dashboard and run until their end date.</li><li>Claims users already have stay valid.</li><li>New offers follow the free limits.</li></ul></div>
+</section>
+
+<section id="money">
+<h2>How it earns</h2>
+<p class="lead">Lead with the visit fee, because shops pay only when a customer comes.</p>
+<div class="scroll"><table>
+<thead><tr><th>Income</th><th>Who pays</th><th>For what</th></tr></thead>
+<tbody>
+<tr><td>Visit fee</td><td>Shops</td><td>Each offer redeemed at the shop</td></tr>
+<tr><td>Room package</td><td>Shops, companies and organisations</td><td>Their own room and premium features</td></tr>
+<tr><td>Sponsored placement</td><td>Shops and brands</td><td>Extra visibility, always labelled “Sponsored”</td></tr>
+<tr><td>Campaign packages</td><td>Malls and brands</td><td>Christmas, New Year and other events</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Test it first: 5 cafés, 2 weeks</h3><p>Run it by hand with WhatsApp and a simple form. Measure how many people came, how many bought something extra, and whether the café would <strong>pay to run it again</strong>. If at least 3 of the 5 pay, that's a good sign.</p></div>
+</section>
+
+<section id="rules">
+<h2>Business rules</h2>
+<p class="lead">These protect trust. The system should enforce them, not only describe them.</p>
+<div class="grid">
+<div class="card"><h3>Fair</h3><ol><li>One claim or entry per verified phone number, per offer.</li><li>Entering a draw early or late makes no difference.</li><li>Nobody can buy better odds. A package gives shops more features, never a say in who wins.</li><li>Shop managers are responsible for their own staff's claims. The system doesn't block them.</li></ol></div>
+<div class="card"><h3>Honest</h3><ol><li>Conditions are shown before claiming.</li><li>A live offer can get more stock or time, never less.</li><li>Draws are checkable: the entry count and a fingerprint of the entry list are published before winners are picked.</li></ol></div>
+<div class="card"><h3>Patient</h3><ol><li>Sold-out offers stop immediately.</li><li>Draw results come at a promised time.</li><li>Winners have a set time to confirm, then the prize moves to the standby list.</li></ol></div>
+<div class="card"><h3>Safe</h3><ol><li>Shops are verified before publishing.</li><li>Refusing valid claims leads to a warning, then suspension.</li><li>Suspicious accounts are reviewed, not blocked automatically.</li></ol></div>
+</div>
+</section>
+
+<section id="architecture">
+<h2>Architecture</h2>
+<p class="lead">Two backend services behind the gateway are enough to start.</p>
+<ol class="flow">
+<li><strong>Web and mobile app</strong></li>
+<li><strong>CDN and firewall</strong> <span>(offer pages, images, bot protection)</span></li>
+<li><strong>API gateway</strong> <span>(login check, rate limits, routing)</span></li>
+<li class="pair">
+<div class="card"><strong>auth-service</strong><div class="mods"><span>Accounts</span><span>Phone verification</span><span>JWE tokens</span></div></div>
+<div class="card"><strong>core-service</strong><div class="mods"><span>Shops and rooms</span><span>Packages</span><span>Offers</span><span>Claims and draws</span><span>Redemption</span><span>Billing</span><span>Notifications</span></div></div>
+</li>
+<li><strong>PostgreSQL</strong> <span>(the truth: one database per service)</span> and <strong>Redis</strong> <span>(cache and rate limits)</span></li>
+</ol>
+<div class="grid">
+<div class="card"><h3>Why offers and claims stay together</h3><p>Reducing stock and saving the claim must happen in one database transaction. Splitting them makes overselling much harder to prevent.</p></div>
+<div class="card"><h3>Login tokens: JWE</h3><p><code>auth-service</code> signs each token, then encrypts it. The signature proves who made it, and the encryption hides what is inside.</p><p>The gateway and <code>core-service</code> decrypt the token and check the signature, issuer, audience and expiry.</p></div>
+<div class="card"><h3>Add only when needed</h3><ul><li><strong>RabbitMQ:</strong> notifications, extra claims at busy times and <code>QUEUED</code> offers</li><li><strong>Waiting room:</strong> if load tests show a rush the system can't handle</li><li><strong>Kubernetes:</strong> when a few servers aren't enough</li></ul></div>
+</div>
+</section>
+
+<section id="claims">
+<h2>How a claim works</h2>
+<p class="lead">Redis filters requests. PostgreSQL always makes the final decision.</p>
+<div class="scroll"><table>
+<thead><tr><th>Mode</th><th>Use it for</th><th>How it runs</th></tr></thead>
+<tbody>
+<tr><td><code>DIRECT</code></td><td>Open offers and normal Instant offers</td><td>The API saves the claim and answers at once. When it is busy, extra claims become jobs and both paths run together. <strong>Build the direct path first.</strong></td></tr>
+<tr><td><code>QUEUED</code></td><td>Instant offers where order matters</td><td>The API sends every claim as a job to RabbitMQ and replies “Request received”. One active worker per offer keeps the queue order.</td></tr>
+<tr><td><code>DRAW</code></td><td>Few items, many people</td><td>A tap saves an entry. A scheduled job picks winners after closing.</td></tr>
+</tbody></table></div>
+<h3>When a direct offer gets busy</h3>
+<ol class="flow">
+<li><strong>Is a direct slot free?</strong> <span>(checked immediately, without waiting)</span></li>
+<li class="pair">
+<div class="card"><strong>Yes: direct</strong><p>Save the claim now and show the result.</p></div>
+<div class="card"><strong>No: job</strong><p>Send it to RabbitMQ, reply “Request received”, and let a worker save it.</p></div>
+</li>
+<li><strong>Same claim transaction in PostgreSQL</strong> <span>(no duplicates, no overselling)</span></li>
+</ol>
+<p>The number of direct slots is based on database connections, not the 200 web threads. Workers keep a few connections of their own, so jobs always move forward.</p>
+<p>Direct offers don't promise an order: a later direct claim can finish before an earlier job. If order matters, use <code>QUEUED</code>. If there are few items and many people, use <code>DRAW</code>. The mode is chosen per offer and stays the same while it is live.</p>
+<h3>The transaction that prevents overselling</h3>
+<pre>BEGIN;
+
+-- UNIQUE (offer_id, user_id) blocks a second claim
+INSERT INTO claims (offer_id, user_id, status)
+VALUES (:offerId, :userId, 'RESERVED');
+
+UPDATE offers SET remaining = remaining - 1
+WHERE id = :offerId AND status = 'LIVE' AND remaining &gt; 0;
+
+-- 1 row changed: COMMIT, the user has the offer
+-- 0 rows changed: ROLLBACK, show "Sold out"</pre>
+<p>A claim starts as <code>RESERVED</code>, then becomes <code>REDEEMED</code>, <code>EXPIRED</code> or <code>CANCELLED</code>. Open offers have no stock, so they skip the stock update but still check that the offer is live.</p>
+</section>
+
+<section id="draws">
+<h2>How a draw works</h2>
+<p class="lead">A lucky draw for offers with few gifts and many people. Example: 100 phones, 10,000 people.</p>
+<div class="grid">
+<div class="card"><h3>1. Entries</h3><p>A user taps Enter and joins the list. One entry per person, any time before closing.</p><p>Entering doesn't mean winning.</p></div>
+<div class="card"><h3>2. Winner selection</h3><p>After closing, the system removes people who don't meet the rules and puts the rest in a random order. The first 100 win.</p><p>Neither the shop nor FreebyZone can choose the winners.</p></div>
+<div class="card"><h3>3. Standby list</h3><p>The next people in the random order, for example positions 101 to 200.</p><p>If a winner doesn't confirm in time, the prize goes to the next person on this list.</p></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Person</th><th>What they see</th></tr></thead>
+<tbody>
+<tr><td>Entered</td><td>“You're in! Results on Friday at 7 PM.”</td></tr>
+<tr><td>Winner</td><td>“You won! Confirm within 24 hours.”</td></tr>
+<tr><td>Standby</td><td>“You're number 5 on the standby list. We'll tell you if a prize becomes free.”</td></tr>
+<tr><td>Not selected</td><td>“Not this time. Here are similar offers you can claim now.”</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="build">
+<h2>Build plan</h2>
+<p class="lead">Steps 1 to 5 are enough to test with real shops.</p>
+<div class="card"><ol class="steps">
+<li><div><h3>Make the services build</h3>Fill in both <code>pom.xml</code> files, the settings and the start classes.</div></li>
+<li><div><h3>Login</h3>Register, phone verification and JWE tokens (signed, then encrypted) in <code>auth-service</code>.</div></li>
+<li><div><h3>Shops</h3>Shop accounts, staff and verification.</div></li>
+<li><div><h3>Common dashboard, claims and QR</h3>Every verified shop can publish. Open and Instant offers in <code>DIRECT</code> mode, with single-use redemption.</div></li>
+<li><div><h3>Notifications and shop dashboard</h3>Results for users, visit reports for shops.</div></li>
+<li><div><h3>Draws</h3>Entries, winner selection and the standby list.</div></li>
+<li><div><h3>Rooms and billing</h3>Own rooms, packages, visit fees and sponsored placement.</div></li>
+<li><div><h3>Big-rush support</h3>Extra claims as jobs, then <code>QUEUED</code> mode, based on load test results.</div></li>
+</ol></div>
+<div class="card" style="margin-top:16px"><h3>Load test to pass before a big campaign</h3><p>Send 10,000 users to an offer with 100 items. It passes with exactly 100 successful claims, no duplicates, and a clear answer for everyone.</p></div>
+</section>
+
+<section id="decide">
+<h2>Still to decide</h2>
+<div class="card"><ul>
+<li><strong>Number of services.</strong> The gateway's <code>ServiceUrls.java</code> lists five: auth, business, offer, claim and redemption. This plan recommends two: auth and core.</li>
+<li><strong>First city and category.</strong> For example, cafés in one city.</li>
+<li><strong>Prices.</strong> Set the visit fee and package prices after the café test. Also decide whether package shops still pay the visit fee.</li>
+<li><strong>Free limits.</strong> How many live offers a shop can have on the common dashboard. A starting point is 2.</li>
+<li><strong>Time limits.</strong> How long winners have to confirm, and how long a claim stays valid.</li>
+<li><strong>Legal check.</strong> Ask a local lawyer about prize draws, consumer rules and personal data.</li>
+</ul></div>
+</section>
+<footer>This is a proposed plan. The numbers are starting points to test, not researched figures.</footer>
+</main>
+</body>
+</html>
