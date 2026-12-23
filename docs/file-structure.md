@@ -215,60 +215,252 @@ Freebyzone-core/
 │   │   │   │   └── resources/
 │   │   │   │       └── application.yml
 │   │   │   └── test/
+│   │   │       └── java/com/freebyzone/gateway/
+│   │   │           ├── support/
+│   │   │           │   └── TestTokens.java
+│   │   │           └── GatewayTest.java
 │   │   ├── Dockerfile
 │   │   ├── pom.xml
 │   │   └── README.md
-│   └── auth-service/
+│   ├── auth-service/
+│   │   ├── src/
+│   │   │   ├── main/
+│   │   │   │   ├── java/com/freebyzone/auth/
+│   │   │   │   │   ├── config/
+│   │   │   │   │   │   ├── AuthProperties.java
+│   │   │   │   │   │   ├── CorrelationIdFilter.java
+│   │   │   │   │   │   ├── EventSettings.java
+│   │   │   │   │   │   └── MessagingConfig.java
+│   │   │   │   │   ├── controller/
+│   │   │   │   │   │   ├── AuthController.java
+│   │   │   │   │   │   ├── UserAdminController.java
+│   │   │   │   │   │   └── UserController.java
+│   │   │   │   │   ├── dto/
+│   │   │   │   │   │   ├── AdminUser.java
+│   │   │   │   │   │   ├── AdminUserPage.java
+│   │   │   │   │   │   ├── AuthRequests.java
+│   │   │   │   │   │   ├── SendCodeResponse.java
+│   │   │   │   │   │   ├── ShopEvent.java
+│   │   │   │   │   │   ├── TokenResponse.java
+│   │   │   │   │   │   ├── UserDeleted.java
+│   │   │   │   │   │   └── UserResponse.java
+│   │   │   │   │   ├── entity/
+│   │   │   │   │   │   ├── LoginSession.java
+│   │   │   │   │   │   ├── PhoneCode.java
+│   │   │   │   │   │   ├── Role.java
+│   │   │   │   │   │   ├── User.java
+│   │   │   │   │   │   └── UserStatus.java
+│   │   │   │   │   ├── exception/
+│   │   │   │   │   │   ├── AuthException.java
+│   │   │   │   │   │   └── GlobalErrorHandler.java
+│   │   │   │   │   ├── repository/
+│   │   │   │   │   │   ├── AdminLog.java
+│   │   │   │   │   │   ├── LoginSessionRepository.java
+│   │   │   │   │   │   ├── Outbox.java
+│   │   │   │   │   │   ├── PhoneCodeRepository.java
+│   │   │   │   │   │   └── UserRepository.java
+│   │   │   │   │   ├── security/
+│   │   │   │   │   │   ├── AccessTokenService.java
+│   │   │   │   │   │   ├── JwtConfig.java
+│   │   │   │   │   │   ├── LimitedPasswordEncoder.java
+│   │   │   │   │   │   └── SecurityConfig.java
+│   │   │   │   │   ├── service/
+│   │   │   │   │   │   ├── AuthService.java
+│   │   │   │   │   │   ├── FirstAdminSetup.java
+│   │   │   │   │   │   ├── LogSmsSender.java
+│   │   │   │   │   │   ├── OutboxSender.java
+│   │   │   │   │   │   ├── PhoneCodeService.java
+│   │   │   │   │   │   ├── ScreenSmsSender.java
+│   │   │   │   │   │   ├── SessionService.java
+│   │   │   │   │   │   ├── ShopEventListener.java
+│   │   │   │   │   │   ├── SmsSender.java
+│   │   │   │   │   │   ├── UserAdminService.java
+│   │   │   │   │   │   └── UserService.java
+│   │   │   │   │   └── AuthApplication.java
+│   │   │   │   └── resources/
+│   │   │   │       ├── db/migration/
+│   │   │   │       │   ├── V1__create_auth_tables.sql
+│   │   │   │       │   └── V2__add_user_admin_and_events.sql
+│   │   │   │       └── application.yml
+│   │   │   └── test/
+│   │   │       └── java/com/freebyzone/auth/
+│   │   │           ├── support/
+│   │   │           │   ├── IntegrationTest.java
+│   │   │           │   └── TestKeys.java
+│   │   │           ├── LoginTest.java
+│   │   │           ├── ShopOwnerTest.java
+│   │   │           └── UserAdminTest.java
+│   │   ├── Dockerfile
+│   │   ├── pom.xml
+│   │   └── README.md
+│   └── core-service/
 │       ├── src/
 │       │   ├── main/
-│       │   │   ├── java/com/freebyzone/auth/
+│       │   │   ├── java/com/freebyzone/core/
+│       │   │   │   ├── admin/
+│       │   │   │   │   ├── AdminLog.java
+│       │   │   │   │   ├── Decision.java
+│       │   │   │   │   ├── DecisionRequest.java
+│       │   │   │   │   ├── Summary.java
+│       │   │   │   │   └── SummaryController.java
+│       │   │   │   ├── claim/
+│       │   │   │   │   ├── ClaimAnswer.java
+│       │   │   │   │   ├── ClaimCodes.java
+│       │   │   │   │   ├── ClaimController.java
+│       │   │   │   │   ├── ClaimEvents.java
+│       │   │   │   │   ├── ClaimJob.java
+│       │   │   │   │   ├── ClaimMemory.java
+│       │   │   │   │   ├── ClaimQueues.java
+│       │   │   │   │   ├── ClaimRequest.java
+│       │   │   │   │   ├── ClaimService.java
+│       │   │   │   │   ├── ClaimSettings.java
+│       │   │   │   │   ├── ClaimStatus.java
+│       │   │   │   │   ├── ClaimStore.java
+│       │   │   │   │   ├── ClaimView.java
+│       │   │   │   │   ├── ClaimWorker.java
+│       │   │   │   │   ├── DirectSlots.java
+│       │   │   │   │   ├── OpenOffer.java
+│       │   │   │   │   ├── OpenOffers.java
+│       │   │   │   │   └── Refusal.java
+│       │   │   │   ├── common/
+│       │   │   │   │   ├── ApiException.java
+│       │   │   │   │   ├── ConfirmedSender.java
+│       │   │   │   │   ├── CorrelationIdFilter.java
+│       │   │   │   │   ├── CurrentUser.java
+│       │   │   │   │   ├── DbTime.java
+│       │   │   │   │   ├── GlobalErrorHandler.java
+│       │   │   │   │   ├── ListPage.java
+│       │   │   │   │   ├── ListSettings.java
+│       │   │   │   │   ├── PageCache.java
+│       │   │   │   │   └── RateLimiter.java
 │       │   │   │   ├── config/
-│       │   │   │   │   ├── AuthProperties.java
-│       │   │   │   │   └── CorrelationIdFilter.java
-│       │   │   │   ├── controller/
-│       │   │   │   │   ├── AuthController.java
-│       │   │   │   │   └── UserController.java
-│       │   │   │   ├── dto/
-│       │   │   │   │   ├── AuthRequests.java
-│       │   │   │   │   ├── SendCodeResponse.java
-│       │   │   │   │   ├── TokenResponse.java
-│       │   │   │   │   └── UserResponse.java
-│       │   │   │   ├── entity/
-│       │   │   │   │   ├── LoginSession.java
-│       │   │   │   │   ├── PhoneCode.java
-│       │   │   │   │   ├── Role.java
-│       │   │   │   │   ├── User.java
-│       │   │   │   │   └── UserStatus.java
-│       │   │   │   ├── exception/
-│       │   │   │   │   ├── AuthException.java
-│       │   │   │   │   └── GlobalErrorHandler.java
-│       │   │   │   ├── repository/
-│       │   │   │   │   ├── LoginSessionRepository.java
-│       │   │   │   │   ├── PhoneCodeRepository.java
-│       │   │   │   │   └── UserRepository.java
-│       │   │   │   ├── security/
-│       │   │   │   │   ├── AccessTokenService.java
-│       │   │   │   │   ├── JwtConfig.java
-│       │   │   │   │   ├── LimitedPasswordEncoder.java
-│       │   │   │   │   └── SecurityConfig.java
-│       │   │   │   ├── service/
-│       │   │   │   │   ├── AuthService.java
-│       │   │   │   │   ├── FirstAdminSetup.java
-│       │   │   │   │   ├── LogSmsSender.java
-│       │   │   │   │   ├── PhoneCodeService.java
-│       │   │   │   │   ├── ScreenSmsSender.java
-│       │   │   │   │   ├── SessionService.java
-│       │   │   │   │   ├── SmsSender.java
-│       │   │   │   │   └── UserService.java
-│       │   │   │   └── AuthApplication.java
+│       │   │   │   │   ├── MessagingConfig.java
+│       │   │   │   │   ├── PageCacheConfig.java
+│       │   │   │   │   ├── PageSettings.java
+│       │   │   │   │   ├── RedisConfig.java
+│       │   │   │   │   ├── SchedulingConfig.java
+│       │   │   │   │   ├── SecurityConfig.java
+│       │   │   │   │   ├── TokenConfig.java
+│       │   │   │   │   └── TokenSettings.java
+│       │   │   │   ├── draw/
+│       │   │   │   │   ├── DrawJob.java
+│       │   │   │   │   ├── DrawService.java
+│       │   │   │   │   ├── DrawSettings.java
+│       │   │   │   │   └── DrawStore.java
+│       │   │   │   ├── event/
+│       │   │   │   │   ├── EventQueues.java
+│       │   │   │   │   ├── EventSettings.java
+│       │   │   │   │   ├── Outbox.java
+│       │   │   │   │   ├── OutboxSender.java
+│       │   │   │   │   ├── ShopEvents.java
+│       │   │   │   │   └── WaitingEvent.java
+│       │   │   │   ├── image/
+│       │   │   │   │   ├── ImageCleaner.java
+│       │   │   │   │   ├── ImageController.java
+│       │   │   │   │   ├── ImageSettings.java
+│       │   │   │   │   └── ImageStore.java
+│       │   │   │   ├── offer/
+│       │   │   │   │   ├── ClaimMode.java
+│       │   │   │   │   ├── MyOffer.java
+│       │   │   │   │   ├── NewOffer.java
+│       │   │   │   │   ├── Offer.java
+│       │   │   │   │   ├── OfferCategory.java
+│       │   │   │   │   ├── OfferChanged.java
+│       │   │   │   │   ├── OfferController.java
+│       │   │   │   │   ├── OfferDetails.java
+│       │   │   │   │   ├── OfferFilter.java
+│       │   │   │   │   ├── OfferKind.java
+│       │   │   │   │   ├── OfferPlace.java
+│       │   │   │   │   ├── OfferPlaces.java
+│       │   │   │   │   ├── OfferQueries.java
+│       │   │   │   │   ├── OfferRemoved.java
+│       │   │   │   │   ├── OfferRepository.java
+│       │   │   │   │   ├── OfferRules.java
+│       │   │   │   │   ├── OfferService.java
+│       │   │   │   │   ├── OfferSettings.java
+│       │   │   │   │   ├── OfferState.java
+│       │   │   │   │   └── OfferView.java
+│       │   │   │   ├── plan/
+│       │   │   │   │   ├── Plan.java
+│       │   │   │   │   ├── PlanController.java
+│       │   │   │   │   └── PlanSettings.java
+│       │   │   │   ├── redemption/
+│       │   │   │   │   ├── CodeRequest.java
+│       │   │   │   │   ├── DayVisits.java
+│       │   │   │   │   ├── RedemptionController.java
+│       │   │   │   │   ├── RedemptionService.java
+│       │   │   │   │   ├── RedemptionSettings.java
+│       │   │   │   │   ├── RedemptionStore.java
+│       │   │   │   │   └── ScannedClaim.java
+│       │   │   │   ├── room/
+│       │   │   │   │   ├── BannerRequest.java
+│       │   │   │   │   ├── PlanRequest.java
+│       │   │   │   │   ├── Room.java
+│       │   │   │   │   ├── RoomAdminController.java
+│       │   │   │   │   ├── RoomCard.java
+│       │   │   │   │   ├── RoomColor.java
+│       │   │   │   │   ├── RoomController.java
+│       │   │   │   │   ├── RoomDetails.java
+│       │   │   │   │   ├── RoomOfShop.java
+│       │   │   │   │   ├── RoomPage.java
+│       │   │   │   │   ├── RoomRemoved.java
+│       │   │   │   │   ├── RoomRepository.java
+│       │   │   │   │   ├── RoomRequest.java
+│       │   │   │   │   ├── RoomService.java
+│       │   │   │   │   ├── RoomSettings.java
+│       │   │   │   │   ├── RoomStatus.java
+│       │   │   │   │   └── RoomView.java
+│       │   │   │   ├── shop/
+│       │   │   │   │   ├── PublicShop.java
+│       │   │   │   │   ├── Shop.java
+│       │   │   │   │   ├── ShopAdminController.java
+│       │   │   │   │   ├── ShopApproved.java
+│       │   │   │   │   ├── ShopController.java
+│       │   │   │   │   ├── ShopDetails.java
+│       │   │   │   │   ├── ShopRemoved.java
+│       │   │   │   │   ├── ShopRepository.java
+│       │   │   │   │   ├── ShopService.java
+│       │   │   │   │   ├── ShopStatus.java
+│       │   │   │   │   └── ShopView.java
+│       │   │   │   ├── user/
+│       │   │   │   │   ├── UserDeleted.java
+│       │   │   │   │   └── UserEvents.java
+│       │   │   │   └── CoreApplication.java
 │       │   │   └── resources/
 │       │   │       ├── db/migration/
-│       │   │       │   └── V1__create_auth_tables.sql
-│       │   │       └── application.yml
+│       │   │       │   ├── V1__create_shops.sql
+│       │   │       │   ├── V2__create_rooms_and_images.sql
+│       │   │       │   ├── V3__create_offers_and_claims.sql
+│       │   │       │   └── V4__create_outbox.sql
+│       │   │       ├── application.yml
+│       │   │       └── plans.yml
 │       │   └── test/
-│       ├── Dockerfile
-│       ├── pom.xml
-│       └── README.md
+│       │       └── java/com/freebyzone/core/
+│       │           ├── admin/
+│       │           │   └── SummaryTest.java
+│       │           ├── claim/
+│       │           │   ├── ClaimTest.java
+│       │           │   └── RushTest.java
+│       │           ├── common/
+│       │           │   └── PageCacheTest.java
+│       │           ├── draw/
+│       │           │   └── DrawTest.java
+│       │           ├── event/
+│       │           │   └── EventTest.java
+│       │           ├── image/
+│       │           │   └── ImageCleanerTest.java
+│       │           ├── offer/
+│       │           │   └── OfferTest.java
+│       │           ├── redemption/
+│       │           │   └── RedemptionTest.java
+│       │           ├── room/
+│       │           │   └── RoomTest.java
+│       │           ├── shop/
+│       │           │   └── ShopTest.java
+│       │           └── support/
+│       │               ├── IntegrationTest.java
+│       │               └── TestTokens.java
+│       └── pom.xml
 ├── .dockerignore
 ├── .env.example
 ├── .gitattributes
