@@ -1,0 +1,5 @@
+*
+!.mvn
+!mvnw
+!services/*/pom.xml
+!services/*/src/main
