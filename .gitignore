@@ -46,3 +46,6 @@ Thumbs.db
 *.tmp
 *.swp
 *.swo
+
+### Local token keys ###
+keys/
