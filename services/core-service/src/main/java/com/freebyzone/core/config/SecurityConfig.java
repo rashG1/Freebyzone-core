@@ -20,9 +20,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/shops/mine").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/plans", "/api/shops/*").permitAll()
-                        .requestMatchers("/api/shops/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/shops/mine", "/api/rooms/mine").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/plans", "/api/shops/*", "/api/rooms", "/api/rooms/*",
+                                "/api/images/*").permitAll()
+                        .requestMatchers("/api/shops/**", "/api/rooms/**").authenticated()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();
