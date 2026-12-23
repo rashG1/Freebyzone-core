@@ -4,6 +4,7 @@ import com.freebyzone.core.admin.AdminLog;
 import com.freebyzone.core.common.ApiException;
 import com.freebyzone.core.common.ListPage;
 import com.freebyzone.core.common.ListSettings;
+import com.freebyzone.core.common.PageCache;
 import com.freebyzone.core.room.RoomRemoved;
 import com.freebyzone.core.shop.Shop;
 import com.freebyzone.core.shop.ShopRemoved;
@@ -11,6 +12,7 @@ import com.freebyzone.core.shop.ShopService;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -45,10 +47,13 @@ public class OfferService {
         this.lists = lists;
     }
 
+    @Cacheable(cacheNames = PageCache.OFFERS, key = "#filter + ' ' + #page", condition = "#filter.search() == null",
+            sync = true)
     public ListPage<OfferView> list(OfferFilter filter, int page) {
         return queries.list(filter, lists.page(page));
     }
 
+    @Cacheable(cacheNames = PageCache.OFFER, sync = true)
     public OfferView show(UUID offerId) {
         return queries.find(offerId).orElseThrow(OfferService::notFound);
     }

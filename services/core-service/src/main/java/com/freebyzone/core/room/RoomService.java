@@ -5,6 +5,7 @@ import com.freebyzone.core.admin.DecisionRequest;
 import com.freebyzone.core.common.ApiException;
 import com.freebyzone.core.common.ListPage;
 import com.freebyzone.core.common.ListSettings;
+import com.freebyzone.core.common.PageCache;
 import com.freebyzone.core.image.ImageStore;
 import com.freebyzone.core.plan.PlanSettings;
 import com.freebyzone.core.shop.PublicShop;
@@ -16,6 +17,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -146,6 +148,7 @@ public class RoomService {
                 .toList();
     }
 
+    @Cacheable(cacheNames = PageCache.ROOMS, sync = true)
     @Transactional(readOnly = true)
     public ListPage<RoomCard> open(int page) {
         List<String> featured = plans.featuredCodes();
@@ -156,6 +159,7 @@ public class RoomService {
         });
     }
 
+    @Cacheable(cacheNames = PageCache.ROOM, sync = true)
     @Transactional(readOnly = true)
     public RoomPage show(String link) {
         RoomOfShop found = rooms.findOpen(link, Instant.now()).orElseThrow(RoomService::notFound);
