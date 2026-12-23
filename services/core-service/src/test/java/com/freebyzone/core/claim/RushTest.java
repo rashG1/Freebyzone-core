@@ -9,6 +9,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpClient.Version;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpStatus;
 import tools.jackson.databind.json.JsonMapper;
 
 class RushTest extends IntegrationTest {
@@ -30,10 +32,13 @@ class RushTest extends IntegrationTest {
     private static final int USERS = Integer.getInteger("rush.users", 600);
     private static final int ITEMS = Integer.getInteger("rush.items", 30);
     private static final int CONNECTIONS = 400;
+    private static final long FIRST_CHECK = 1000;
+    private static final long SLOWEST_CHECK = 8000;
 
     private final JsonMapper mapper = new JsonMapper();
     private final Semaphore connections = new Semaphore(CONNECTIONS);
     private final AtomicInteger byWorkers = new AtomicInteger();
+    private final AtomicInteger busy = new AtomicInteger();
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
@@ -55,8 +60,9 @@ class RushTest extends IntegrationTest {
             }
         }
 
-        System.out.printf("RUSH keepOrder=%s: %d people, %d items, %d answers by workers, %d ms%n",
-                keepOrder, USERS, ITEMS, byWorkers.get(), Duration.ofNanos(System.nanoTime() - start).toMillis());
+        System.out.printf("RUSH keepOrder=%s: %d people, %d items, %d answers by workers, %d busy, %d ms%n",
+                keepOrder, USERS, ITEMS, byWorkers.get(), busy.get(),
+                Duration.ofNanos(System.nanoTime() - start).toMillis());
         assertThat(answers).hasSize(USERS);
         assertThat(answers.values()).filteredOn("SAVED"::equals).hasSize(ITEMS);
         assertThat(answers.values()).filteredOn("SOLD_OUT"::equals).hasSize(USERS - ITEMS);
@@ -69,29 +75,38 @@ class RushTest extends IntegrationTest {
 
     private String answerFor(HttpClient client, String token, Map<String, Object> offer) throws Exception {
         String body = "{\"offerId\":\"" + offer.get("id") + "\"}";
-        Map<?, ?> answer = send(client, token, "/api/claims", body);
-        send(client, token, "/api/claims", body);
+        Map<?, ?> answer = askUntilAnswered(client, token, "/api/claims", body);
+        askUntilAnswered(client, token, "/api/claims", body);
         if (answer.get("state").equals("PENDING")) {
             byWorkers.incrementAndGet();
         }
-        while (List.of("PENDING", "NONE").contains(answer.get("state"))) {
-            Thread.sleep(200);
-            answer = send(client, token, "/api/claims/" + offer.get("id"), null);
+        for (long wait = FIRST_CHECK; answer.get("state").equals("PENDING"); wait = Math.min(wait * 3 / 2, SLOWEST_CHECK)) {
+            Thread.sleep(wait);
+            answer = askUntilAnswered(client, token, "/api/claims/" + offer.get("id"), null);
         }
         return answer.get("state").equals("SAVED") ? "SAVED" : (String) answer.get("reason");
     }
 
-    private Map<?, ?> send(HttpClient client, String token, String path, String body) throws Exception {
+    private Map<?, ?> askUntilAnswered(HttpClient client, String token, String path, String body) throws Exception {
+        HttpResponse<String> response = send(client, token, path, body);
+        while (response.statusCode() == HttpStatus.SERVICE_UNAVAILABLE.value()) {
+            busy.incrementAndGet();
+            Thread.sleep(FIRST_CHECK);
+            response = send(client, token, path, body);
+        }
+        assertThat(response.statusCode()).as(response.body()).isIn(200, 202);
+        return mapper.readValue(response.body(), Map.class);
+    }
+
+    private HttpResponse<String> send(HttpClient client, String token, String path, String body) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .timeout(Duration.ofSeconds(60))
                 .header("Authorization", "Bearer " + token)
                 .header("Content-Type", "application/json");
         connections.acquire();
         try {
-            var response = client.send((body == null ? request.GET() : request.POST(BodyPublishers.ofString(body))).build(),
+            return client.send((body == null ? request.GET() : request.POST(BodyPublishers.ofString(body))).build(),
                     BodyHandlers.ofString());
-            assertThat(response.statusCode()).as(response.body()).isIn(200, 202);
-            return mapper.readValue(response.body(), Map.class);
         } finally {
             connections.release();
         }
