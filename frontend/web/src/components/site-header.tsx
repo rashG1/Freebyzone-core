@@ -9,6 +9,7 @@ export function SiteHeader() {
   const { signedIn, areas } = useSession();
   const pathname = usePathname();
   const next = pathname === "/" || pathname === "/login" || pathname === "/join" ? "" : `?${new URLSearchParams({ next: pathname })}`;
+  const links = [{ href: "/rooms", label: "Rooms" }, { href: "/claims", label: "My claims" }, ...(signedIn ? areas : [])];
 
   return (
     <header className="bg-lotus px-4 py-3 text-white">
@@ -17,15 +18,11 @@ export function SiteHeader() {
           FreebyZone
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-1 text-[15px]">
-          <Link href="/claims" className="px-2.5 py-2.5 font-semibold">
-            My claims
-          </Link>
-          {signedIn &&
-            areas.map((area) => (
-              <Link key={area.href} href={area.href} className="px-2.5 py-2.5 font-semibold">
-                {area.label}
-              </Link>
-            ))}
+          {links.map(({ href, label }) => (
+            <Link key={href} href={href} className="px-2.5 py-2.5 font-semibold">
+              {label}
+            </Link>
+          ))}
           {signedIn ? (
             <LogoutButton />
           ) : (
