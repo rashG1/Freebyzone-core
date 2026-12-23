@@ -183,11 +183,13 @@ Freebyzone-core/
 │       │   │   │   │   ├── AuthProperties.java
 │       │   │   │   │   └── CorrelationIdFilter.java
 │       │   │   │   ├── controller/
-│       │   │   │   │   └── AuthController.java
+│       │   │   │   │   ├── AuthController.java
+│       │   │   │   │   └── UserController.java
 │       │   │   │   ├── dto/
 │       │   │   │   │   ├── AuthRequests.java
 │       │   │   │   │   ├── SendCodeResponse.java
-│       │   │   │   │   └── TokenResponse.java
+│       │   │   │   │   ├── TokenResponse.java
+│       │   │   │   │   └── UserResponse.java
 │       │   │   │   ├── entity/
 │       │   │   │   │   ├── LoginSession.java
 │       │   │   │   │   ├── PhoneCode.java
@@ -203,15 +205,18 @@ Freebyzone-core/
 │       │   │   │   │   └── UserRepository.java
 │       │   │   │   ├── security/
 │       │   │   │   │   ├── AccessTokenService.java
+│       │   │   │   │   ├── JwtConfig.java
 │       │   │   │   │   ├── LimitedPasswordEncoder.java
 │       │   │   │   │   └── SecurityConfig.java
 │       │   │   │   ├── service/
 │       │   │   │   │   ├── AuthService.java
+│       │   │   │   │   ├── FirstAdminSetup.java
 │       │   │   │   │   ├── LogSmsSender.java
 │       │   │   │   │   ├── PhoneCodeService.java
 │       │   │   │   │   ├── ScreenSmsSender.java
 │       │   │   │   │   ├── SessionService.java
-│       │   │   │   │   └── SmsSender.java
+│       │   │   │   │   ├── SmsSender.java
+│       │   │   │   │   └── UserService.java
 │       │   │   │   └── AuthApplication.java
 │       │   │   └── resources/
 │       │   │       ├── db/migration/
