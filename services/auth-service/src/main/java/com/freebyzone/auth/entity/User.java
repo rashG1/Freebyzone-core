@@ -69,12 +69,36 @@ public class User {
         return passwordHash;
     }
 
+    public UserStatus getStatus() {
+        return status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
     }
 
     public Set<Role> getRoles() {
         return Set.copyOf(roles);
+    }
+
+    public void suspend() {
+        status = UserStatus.SUSPENDED;
+    }
+
+    public void restore() {
+        status = UserStatus.ACTIVE;
+    }
+
+    public void delete() {
+        status = UserStatus.DELETED;
+        name = "Deleted user";
+        phone = null;
+        passwordHash = null;
+        roles.clear();
     }
 
     public void addRole(Role role) {
