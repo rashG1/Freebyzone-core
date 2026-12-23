@@ -13,6 +13,8 @@ import org.springframework.web.servlet.function.RequestPredicate;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
 
+import com.freebyzone.gateway.security.TokenRelay;
+
 @Configuration
 public class GatewayConfig {
 
@@ -47,6 +49,7 @@ public class GatewayConfig {
         return route(id)
                 .route(paths, http())
                 .before(uri(target))
+                .before(TokenRelay::replaceToken)
                 .build();
     }
 }

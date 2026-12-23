@@ -69,7 +69,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    private JWTClaimsSet readToken(String token) throws ParseException, JOSEException, BadJOSEException {
+    private SignedJWT readToken(String token) throws ParseException, JOSEException, BadJOSEException {
         // 1. Decrypt, with our chosen algorithms only
         EncryptedJWT encrypted = EncryptedJWT.parse(token);
         if (!JWEAlgorithm.RSA_OAEP_256.equals(encrypted.getHeader().getAlgorithm())
@@ -89,17 +89,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 3. Check issuer, audience and expiry
         JWTClaimsSet claims = signed.getJWTClaimsSet();
         claimsVerifier.verify(claims, null);
-        return claims;
+        return signed;
     }
 
-    private void authenticate(JWTClaimsSet claims) throws ParseException {
+    private void authenticate(SignedJWT token) throws ParseException {
+        JWTClaimsSet claims = token.getJWTClaimsSet();
         List<SimpleGrantedAuthority> roles = claims.getStringListClaim("roles").stream()
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                 .toList();
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(
-                UsernamePasswordAuthenticationToken.authenticated(claims.getSubject(), null, roles));
+                UsernamePasswordAuthenticationToken.authenticated(claims.getSubject(), token.serialize(), roles));
         SecurityContextHolder.setContext(context);
     }
 }
