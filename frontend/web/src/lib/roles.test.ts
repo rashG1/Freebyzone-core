@@ -21,7 +21,11 @@ test("shows each person only their own areas", () => {
 test.each([
   [["offers"], true],
   [["claims", "42"], true],
-  [["auth", "admin", "shop-owners"], true],
+  [["shops", "mine"], true],
+  [["rooms", "42", "images"], true],
+  [["admin", "summary"], true],
+  [["auth", "admin", "users"], true],
+  [["businesses"], false],
   [["auth", "login"], false],
   [["auth", "refresh"], false],
   [["auth"], false],
