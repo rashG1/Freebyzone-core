@@ -1,0 +1,49 @@
+image:
+  repository: freebyzone/api-gateway
+  tag: ""
+  pullPolicy: IfNotPresent
+
+port: 8080
+replicas: 1
+
+autoscaling:
+  enabled: false
+  min: 2
+  max: 6
+  cpu: 70
+
+settings:
+  AUTH_SERVICE_URL: http://auth-service:8081
+  CORE_SERVICE_URL: http://core-service:8082
+
+secrets: {}
+
+keys:
+  secret: token-keys
+  files:
+    - signing-public.pem
+    - encryption-private.pem
+
+config: {}
+
+writable:
+  - /tmp
+
+health:
+  live: /actuator/health/liveness
+  ready: /actuator/health/readiness
+
+callers:
+  services:
+    - web
+  namespaces: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 512Mi
+
+podAnnotations: {}
+serviceAnnotations: {}
