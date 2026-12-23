@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  threads:
+    virtual:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: ${GATEWAY_CONNECT_TIMEOUT:2s}
+      read-timeout: ${GATEWAY_READ_TIMEOUT:10s}
+
+freebyzone:
+  services:
+    auth: ${AUTH_SERVICE_URL:http://localhost:8081}
+    business: ${BUSINESS_SERVICE_URL:http://localhost:8082}
+    offer: ${OFFER_SERVICE_URL:http://localhost:8083}
+    claim: ${CLAIM_SERVICE_URL:http://localhost:8084}
+    redemption: ${REDEMPTION_SERVICE_URL:http://localhost:8085}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  security:
+    issuer: ${TOKEN_ISSUER:freebyzone-auth}
+    audience: ${TOKEN_AUDIENCE:freebyzone-api}
+    signing-public-key: ${JWT_SIGNING_PUBLIC_KEY:file:./keys/signing-public.pem}
+    encryption-private-key: ${JWE_PRIVATE_KEY:file:./keys/encryption-private.pem}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
