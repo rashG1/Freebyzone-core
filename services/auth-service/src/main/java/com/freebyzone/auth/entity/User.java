@@ -57,6 +57,14 @@ public class User {
         return id;
     }
 
+    public String getPhone() {
+        return phone;
+    }
+
+    public String getName() {
+        return name;
+    }
+
     public String getPasswordHash() {
         return passwordHash;
     }
@@ -67,5 +75,13 @@ public class User {
 
     public Set<Role> getRoles() {
         return Set.copyOf(roles);
+    }
+
+    public void addRole(Role role) {
+        roles.add(role);
+    }
+
+    public void removeRole(Role role) {
+        roles.remove(role);
     }
 }
