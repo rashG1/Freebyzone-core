@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { normalizePhone } from "@/lib/phone";
 
-const phone = z
+export const phone = z
   .string()
   .transform(normalizePhone)
   .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "Enter a phone number like 077 555 0123."));
