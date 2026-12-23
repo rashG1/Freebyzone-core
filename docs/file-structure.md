@@ -117,7 +117,9 @@ Freebyzone-core/
 │   │   │   │   ├── phone.ts
 │   │   │   │   ├── request-guard.ts
 │   │   │   │   ├── safe-path.ts
-│   │   │   │   └── security.test.ts
+│   │   │   │   ├── security.test.ts
+│   │   │   │   ├── test-message.test.ts
+│   │   │   │   └── test-message.ts
 │   │   │   └── proxy.ts
 │   │   ├── .env.example
 │   │   ├── .gitignore
@@ -183,6 +185,7 @@ Freebyzone-core/
 │       │   │   │   │   └── AuthController.java
 │       │   │   │   ├── dto/
 │       │   │   │   │   ├── AuthRequests.java
+│       │   │   │   │   ├── SendCodeResponse.java
 │       │   │   │   │   └── TokenResponse.java
 │       │   │   │   ├── entity/
 │       │   │   │   │   ├── LoginSession.java
@@ -205,6 +208,7 @@ Freebyzone-core/
 │       │   │   │   │   ├── AuthService.java
 │       │   │   │   │   ├── LogSmsSender.java
 │       │   │   │   │   ├── PhoneCodeService.java
+│       │   │   │   │   ├── ScreenSmsSender.java
 │       │   │   │   │   ├── SessionService.java
 │       │   │   │   │   └── SmsSender.java
 │       │   │   │   └── AuthApplication.java

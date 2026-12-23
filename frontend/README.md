@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. With `SMS_PROVIDER=log`, the phone code is in the auth-service log.
+Open http://localhost:3000. Start auth-service with `SMS_PROVIDER=screen` to see the phone code on the Join page. With `SMS_PROVIDER=log`, the code is in the auth-service log. Use neither in production.
 
 ## Check it
 
