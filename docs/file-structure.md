@@ -50,9 +50,84 @@ Freebyzone-core/
 │   ├── file-structure.md
 │   └── freebyzone-plan.html
 ├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
+│   ├── web/
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   │   ├── api/
+│   │   │   │   │   ├── auth/
+│   │   │   │   │   │   ├── login/
+│   │   │   │   │   │   │   └── route.ts
+│   │   │   │   │   │   ├── logout/
+│   │   │   │   │   │   │   └── route.ts
+│   │   │   │   │   │   ├── register/
+│   │   │   │   │   │   │   ├── code/
+│   │   │   │   │   │   │   │   └── route.ts
+│   │   │   │   │   │   │   └── route.ts
+│   │   │   │   │   │   └── session/
+│   │   │   │   │   │       └── route.ts
+│   │   │   │   │   └── gateway/
+│   │   │   │   │       └── [...path]/
+│   │   │   │   │           └── route.ts
+│   │   │   │   ├── claims/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   ├── join/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   ├── login/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   ├── offers/
+│   │   │   │   │   └── [id]/
+│   │   │   │   │       └── page.tsx
+│   │   │   │   ├── shops/
+│   │   │   │   │   └── [id]/
+│   │   │   │   │       └── page.tsx
+│   │   │   │   ├── error.tsx
+│   │   │   │   ├── globals.css
+│   │   │   │   ├── icon.svg
+│   │   │   │   ├── layout.tsx
+│   │   │   │   ├── not-found.tsx
+│   │   │   │   └── page.tsx
+│   │   │   ├── components/
+│   │   │   │   ├── auth-page.tsx
+│   │   │   │   ├── claim-button.tsx
+│   │   │   │   ├── field.tsx
+│   │   │   │   ├── form-message.tsx
+│   │   │   │   ├── join-form.tsx
+│   │   │   │   ├── login-form.tsx
+│   │   │   │   ├── offer-art.tsx
+│   │   │   │   ├── offer-card.tsx
+│   │   │   │   ├── password-field.tsx
+│   │   │   │   ├── session-provider.tsx
+│   │   │   │   ├── site-footer.tsx
+│   │   │   │   └── site-header.tsx
+│   │   │   ├── lib/
+│   │   │   │   ├── session/
+│   │   │   │   │   ├── cookies.ts
+│   │   │   │   │   ├── refresh.test.ts
+│   │   │   │   │   ├── refresh.ts
+│   │   │   │   │   ├── server.ts
+│   │   │   │   │   ├── status.ts
+│   │   │   │   │   └── tokens.ts
+│   │   │   │   ├── api-client.ts
+│   │   │   │   ├── auth-api.ts
+│   │   │   │   ├── auth-schemas.ts
+│   │   │   │   ├── csp.ts
+│   │   │   │   ├── env.ts
+│   │   │   │   ├── gateway.ts
+│   │   │   │   ├── offers.ts
+│   │   │   │   ├── phone.ts
+│   │   │   │   ├── request-guard.ts
+│   │   │   │   ├── safe-path.ts
+│   │   │   │   └── security.test.ts
+│   │   │   └── proxy.ts
+│   │   ├── .env.example
+│   │   ├── .gitignore
+│   │   ├── eslint.config.mjs
+│   │   ├── next.config.ts
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   ├── postcss.config.mjs
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
 │   └── README.md
 ├── infrastructure/
 │   └── terraform/
