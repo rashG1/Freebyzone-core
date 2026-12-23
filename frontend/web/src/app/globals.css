@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lotus: #c2185b;
+  --color-lotus-dark: #8e1040;
+  --color-link: #b3164d;
+  --color-ticket: #ffd23f;
+  --color-ink: #231018;
+  --color-muted: #5e4350;
+  --color-tint: #fbeff4;
+  --color-line: #e5cfd8;
+  --color-field: #8a6a78;
+  --color-info: #1d5fbf;
+  --color-info-tint: #dce9fa;
+  --font-sans: var(--font-noto), var(--font-noto-sinhala), sans-serif;
+  --font-display: var(--font-stick), sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-base text-ink;
+  }
+
+  h1,
+  h2 {
+    @apply font-display font-bold leading-none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center rounded-md px-5 py-2 text-center font-bold;
+}
