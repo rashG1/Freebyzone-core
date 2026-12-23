@@ -21,10 +21,44 @@ spring:
     password: ${CORE_DB_PASSWORD}
     hikari:
       maximum-pool-size: ${CORE_DB_POOL_SIZE:20}
+      connection-timeout: 5000
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  rabbitmq:
+    host: ${CORE_RABBIT_HOST:localhost}
+    port: ${CORE_RABBIT_PORT:5672}
+    username: ${CORE_RABBIT_USER:fzc}
+    password: ${CORE_RABBIT_PASSWORD}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    cache:
+      channel:
+        size: ${CORE_RABBIT_CHANNELS:50}
+        checkout-timeout: 2s
+    listener:
+      simple:
+        prefetch: 10
+        default-requeue-rejected: false
+        missing-queues-fatal: false
+        retry:
+          enabled: true
+          initial-interval: 500ms
+          multiplier: 2
+          max-interval: 10s
+          max-retries: 5
+  data:
+    redis:
+      host: ${CORE_REDIS_HOST:localhost}
+      port: ${CORE_REDIS_PORT:6379}
+      password: ${CORE_REDIS_PASSWORD}
+      timeout: 500ms
+      connect-timeout: 1s
+      repositories:
+        enabled: false
   security:
     oauth2:
       resourceserver:
@@ -61,6 +95,30 @@ freebyzone:
     results-after: ${DRAW_RESULTS_AFTER:10m}
     results-within: ${DRAW_RESULTS_WITHIN:7d}
     winner-confirms: ${DRAW_WINNER_CONFIRMS:24h}
+  claims:
+    direct-slots: ${CLAIM_DIRECT_SLOTS:8}
+    job-workers: ${CLAIM_JOB_WORKERS:3}
+    ordered-queues: ${CLAIM_ORDERED_QUEUES:4}
+    waiting-jobs: ${CLAIM_WAITING_JOBS:100000}
+    job-tries: ${CLAIM_JOB_TRIES:5}
+    confirm-timeout: 5s
+    offer-memory: 5s
+    pending-memory: 10m
+    answer-memory: 30s
+    per-minute: ${CLAIMS_PER_MINUTE:30}
+  draws:
+    check-every: ${DRAW_CHECK_EVERY:15s}
+    wait-for-last-entries: ${DRAW_WAIT_FOR_LAST_ENTRIES:1m}
+    standby-per-prize: ${DRAW_STANDBY_PER_PRIZE:1}
+  redemptions:
+    per-minute: ${REDEMPTIONS_PER_MINUTE:60}
+    report-days: ${VISIT_REPORT_DAYS:7}
+    time-zone: ${SHOP_TIME_ZONE:Asia/Colombo}
+  events:
+    exchange: ${EVENT_EXCHANGE:freebyzone.events}
+    send-every: 1s
+    batch-size: 100
+    confirm-timeout: 5s
   images:
     longest-side: ${IMAGE_LONGEST_SIDE:1600}
     max-pixels: ${IMAGE_MAX_PIXELS:25000000}
