@@ -53,6 +53,30 @@ Freebyzone-core/
 │   ├── web/
 │   │   ├── src/
 │   │   │   ├── app/
+│   │   │   │   ├── (site)/
+│   │   │   │   │   ├── claims/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── join/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── login/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── no-access/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── offers/
+│   │   │   │   │   │   └── [id]/
+│   │   │   │   │   │       └── page.tsx
+│   │   │   │   │   ├── shops/
+│   │   │   │   │   │   └── [id]/
+│   │   │   │   │   │       └── page.tsx
+│   │   │   │   │   ├── layout.tsx
+│   │   │   │   │   └── page.tsx
+│   │   │   │   ├── admin/
+│   │   │   │   │   ├── accounts/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── owners/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── layout.tsx
+│   │   │   │   │   └── page.tsx
 │   │   │   │   ├── api/
 │   │   │   │   │   ├── auth/
 │   │   │   │   │   │   ├── login/
@@ -68,54 +92,73 @@ Freebyzone-core/
 │   │   │   │   │   └── gateway/
 │   │   │   │   │       └── [...path]/
 │   │   │   │   │           └── route.ts
-│   │   │   │   ├── claims/
+│   │   │   │   ├── shop/
+│   │   │   │   │   ├── offers/
+│   │   │   │   │   │   └── new/
+│   │   │   │   │   │       └── page.tsx
+│   │   │   │   │   ├── scan/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── layout.tsx
 │   │   │   │   │   └── page.tsx
-│   │   │   │   ├── join/
-│   │   │   │   │   └── page.tsx
-│   │   │   │   ├── login/
-│   │   │   │   │   └── page.tsx
-│   │   │   │   ├── offers/
-│   │   │   │   │   └── [id]/
-│   │   │   │   │       └── page.tsx
-│   │   │   │   ├── shops/
-│   │   │   │   │   └── [id]/
-│   │   │   │   │       └── page.tsx
 │   │   │   │   ├── error.tsx
 │   │   │   │   ├── globals.css
 │   │   │   │   ├── icon.svg
 │   │   │   │   ├── layout.tsx
-│   │   │   │   ├── not-found.tsx
-│   │   │   │   └── page.tsx
+│   │   │   │   └── not-found.tsx
 │   │   │   ├── components/
+│   │   │   │   ├── dashboard/
+│   │   │   │   │   ├── dashboard-frame.tsx
+│   │   │   │   │   ├── dashboard-nav.tsx
+│   │   │   │   │   ├── offer-form.tsx
+│   │   │   │   │   ├── qr-camera.tsx
+│   │   │   │   │   ├── review-board.tsx
+│   │   │   │   │   ├── sample-note.tsx
+│   │   │   │   │   ├── scanner.tsx
+│   │   │   │   │   ├── shop-owner-form.tsx
+│   │   │   │   │   ├── today-board.tsx
+│   │   │   │   │   └── visits-chart.tsx
 │   │   │   │   ├── auth-page.tsx
 │   │   │   │   ├── claim-button.tsx
 │   │   │   │   ├── field.tsx
 │   │   │   │   ├── form-message.tsx
 │   │   │   │   ├── join-form.tsx
 │   │   │   │   ├── login-form.tsx
+│   │   │   │   ├── logout-button.tsx
 │   │   │   │   ├── offer-art.tsx
 │   │   │   │   ├── offer-card.tsx
 │   │   │   │   ├── password-field.tsx
 │   │   │   │   ├── session-provider.tsx
 │   │   │   │   ├── site-footer.tsx
+│   │   │   │   ├── site-frame.tsx
 │   │   │   │   └── site-header.tsx
 │   │   │   ├── lib/
+│   │   │   │   ├── sample/
+│   │   │   │   │   ├── admin.ts
+│   │   │   │   │   ├── claims.ts
+│   │   │   │   │   └── shop.ts
 │   │   │   │   ├── session/
 │   │   │   │   │   ├── cookies.ts
 │   │   │   │   │   ├── refresh.test.ts
 │   │   │   │   │   ├── refresh.ts
 │   │   │   │   │   ├── server.ts
 │   │   │   │   │   ├── status.ts
-│   │   │   │   │   └── tokens.ts
+│   │   │   │   │   ├── tokens.ts
+│   │   │   │   │   └── user.ts
 │   │   │   │   ├── api-client.ts
 │   │   │   │   ├── auth-api.ts
 │   │   │   │   ├── auth-schemas.ts
 │   │   │   │   ├── csp.ts
+│   │   │   │   ├── dashboard.test.ts
+│   │   │   │   ├── dates.ts
 │   │   │   │   ├── env.ts
+│   │   │   │   ├── gateway-paths.ts
 │   │   │   │   ├── gateway.ts
+│   │   │   │   ├── offer-form.ts
 │   │   │   │   ├── offers.ts
 │   │   │   │   ├── phone.ts
 │   │   │   │   ├── request-guard.ts
+│   │   │   │   ├── roles.test.ts
+│   │   │   │   ├── roles.ts
 │   │   │   │   ├── safe-path.ts
 │   │   │   │   ├── security.test.ts
 │   │   │   │   ├── test-message.test.ts

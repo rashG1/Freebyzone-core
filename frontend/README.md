@@ -1,6 +1,6 @@
 # FreebyZone web
 
-Next.js site for customers. Shop and admin areas will be added to the same app.
+Next.js site for customers, shops and admins.
 
 ## Run it
 
@@ -23,6 +23,18 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## Areas
+
+| Address | Who can open it |
+|---|---|
+| `/` | Everyone |
+| `/shop` | `SHOP_OWNER` and `SHOP_STAFF`. Only an owner can create offers. |
+| `/admin` | `ADMIN` |
+
+- Every shop and admin page calls `requireRole`. The backend must check the role again for every action.
+- Sample data is in `src/lib/sample` and `src/lib/offers.ts`. Only "Add a shop owner" changes real data.
+- The camera on the scan page needs HTTPS or localhost.
 
 ## Login rules
 
