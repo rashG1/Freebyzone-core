@@ -1,5 +1,6 @@
 package com.freebyzone.core.support;
 
+import com.redis.testcontainers.RedisContainer;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -25,16 +26,24 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.rabbitmq.RabbitMQContainer;
 
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "spring.cache.type=none")
 public abstract class IntegrationTest {
 
     @ServiceConnection
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
 
+    @ServiceConnection
+    static final RabbitMQContainer RABBIT = new RabbitMQContainer("rabbitmq:4.4-management-alpine");
+
+    @ServiceConnection
+    protected static final RedisContainer REDIS = new RedisContainer("redis:8.12-alpine");
+
     static {
-        POSTGRES.start();
+        Startables.deepStart(POSTGRES, RABBIT, REDIS).join();
     }
 
     protected final UUID admin = UUID.randomUUID();
@@ -45,7 +54,7 @@ public abstract class IntegrationTest {
     protected JdbcClient jdbc;
 
     @LocalServerPort
-    private int port;
+    protected int port;
 
     private RestTestClient client;
 
@@ -194,5 +203,22 @@ public abstract class IntegrationTest {
 
     protected Map<String, Object> openRoom(UUID shopOwner, String plan) {
         return approve(read(post(shopOwner, "/api/rooms", roomRequest(plan, newLink()))));
+    }
+
+    protected Map<String, Object> claim(UUID user, Map<String, Object> offer) {
+        return read(post(user, "/api/claims", Map.of("offerId", offer.get("id"))));
+    }
+
+    protected Map<String, Object> answer(UUID user, Map<String, Object> offer) {
+        return read(get(user, "/api/claims/" + offer.get("id")));
+    }
+
+    @SuppressWarnings("unchecked")
+    protected static Map<String, Object> claimIn(Map<String, Object> answer) {
+        return (Map<String, Object>) answer.get("claim");
+    }
+
+    protected static UUID idOf(Map<String, Object> item) {
+        return UUID.fromString((String) item.get("id"));
     }
 }
