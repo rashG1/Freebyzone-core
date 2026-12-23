@@ -16,6 +16,12 @@ spring:
     password: ${AUTH_DB_PASSWORD}
     hikari:
       maximum-pool-size: ${AUTH_DB_POOL_SIZE:10}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          authorities-claim-name: roles
+          authority-prefix: ROLE_
   jpa:
     open-in-view: false
     hibernate:
@@ -34,6 +40,7 @@ freebyzone:
     signing-private-key: ${JWT_SIGNING_PRIVATE_KEY:file:./keys/signing-private.pem}
     encryption-public-key: ${JWE_PUBLIC_KEY:file:./keys/encryption-public.pem}
     sms-provider: ${SMS_PROVIDER:none}
+    first-admin-phone: ${FIRST_ADMIN_PHONE:}
 
 management:
   endpoints:
