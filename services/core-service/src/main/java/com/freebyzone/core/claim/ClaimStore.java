@@ -100,7 +100,8 @@ public class ClaimStore {
                 .param("offerId", job.offerId())
                 .param("at", DbTime.of(job.requestedAt()))
                 .query((row, number) -> Optional.ofNullable(row.getString(1)).map(Refusal::valueOf))
-                .single();
+                .optional()
+                .orElseGet(() -> Optional.of(Refusal.REMOVED));
     }
 
     public Optional<ClaimView> find(UUID userId, UUID offerId) {

@@ -1,6 +1,5 @@
 package com.freebyzone.core.claim;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class ClaimMemory {
 
     private static final Logger log = LoggerFactory.getLogger(ClaimMemory.class);
-    private static final String PENDING = "PENDING";
+    private static final String YES = "1";
 
     private final StringRedisTemplate redis;
     private final ClaimSettings settings;
@@ -26,44 +25,41 @@ public class ClaimMemory {
     }
 
     public Optional<ClaimAnswer> recall(UUID userId, UUID offerId) {
-        return ask(() -> {
-            List<String> found = redis.opsForValue().multiGet(List.of(answer(userId, offerId), soldOut(offerId)));
-            return PENDING.equals(found.getFirst()) ? PENDING : found.getLast();
-        }).map(ClaimMemory::read);
-    }
-
-    public Optional<ClaimAnswer> answerTo(UUID userId, UUID offerId) {
-        return ask(() -> redis.opsForValue().get(answer(userId, offerId))).map(ClaimMemory::read);
+        return ask(() -> redis.opsForValue().multiGet(List.of(waiting(userId, offerId), soldOut(offerId))))
+                .flatMap(found -> {
+                    if (found.getFirst() != null) {
+                        return Optional.of(ClaimAnswer.pending());
+                    }
+                    return found.getLast() == null
+                            ? Optional.empty()
+                            : Optional.of(ClaimAnswer.refused(Refusal.SOLD_OUT));
+                });
     }
 
     public boolean isSoldOut(UUID offerId) {
         return ask(() -> redis.hasKey(soldOut(offerId))).orElse(false);
     }
 
-    public void pending(ClaimJob job) {
-        write(answer(job.userId(), job.offerId()), PENDING, settings.pendingMemory());
+    public void markSoldOut(UUID offerId) {
+        ask(() -> {
+            redis.opsForValue().set(soldOut(offerId), YES, settings.soldOutMemory());
+            return YES;
+        });
     }
 
-    public void refused(ClaimJob job, Refusal reason) {
-        write(answer(job.userId(), job.offerId()), reason.name(), settings.answerMemory());
-        if (reason == Refusal.SOLD_OUT) {
-            write(soldOut(job.offerId()), reason.name(), settings.answerMemory());
-        }
-    }
-
-    public void forget(ClaimJob job) {
-        ask(() -> redis.delete(answer(job.userId(), job.offerId())));
-    }
-
-    public void forgetSoldOut(UUID offerId) {
+    public void clearSoldOut(UUID offerId) {
         ask(() -> redis.delete(soldOut(offerId)));
     }
 
-    private void write(String key, String value, Duration keepFor) {
+    public void markWaiting(ClaimJob job) {
         ask(() -> {
-            redis.opsForValue().set(key, value, keepFor);
-            return value;
+            redis.opsForValue().set(waiting(job.userId(), job.offerId()), YES, settings.waitingMemory());
+            return YES;
         });
+    }
+
+    public void clearWaiting(ClaimJob job) {
+        ask(() -> redis.delete(waiting(job.userId(), job.offerId())));
     }
 
     private static <T> Optional<T> ask(Supplier<T> question) {
@@ -75,12 +71,8 @@ public class ClaimMemory {
         }
     }
 
-    private static ClaimAnswer read(String value) {
-        return value.equals(PENDING) ? ClaimAnswer.pending() : ClaimAnswer.refused(Refusal.valueOf(value));
-    }
-
-    private static String answer(UUID userId, UUID offerId) {
-        return "claims:{" + offerId + "}:" + userId;
+    private static String waiting(UUID userId, UUID offerId) {
+        return "claims:{" + offerId + "}:waiting:" + userId;
     }
 
     private static String soldOut(UUID offerId) {

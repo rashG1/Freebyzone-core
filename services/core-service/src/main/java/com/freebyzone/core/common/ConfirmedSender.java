@@ -19,17 +19,28 @@ public class ConfirmedSender {
         this.rabbit = rabbit;
     }
 
-    public void send(String exchange, String route, Object message, Duration waitAtMost) {
-        CorrelationData sent = new CorrelationData(UUID.randomUUID().toString());
-        rabbit.convertAndSend(exchange, route, message, sent);
-        if (!isSafe(sent, waitAtMost)) {
-            throw new AmqpException("RabbitMQ did not keep a message for " + route);
+    public void sendToQueue(String queue, Object message, Duration waitAtMost) {
+        if (!send("", queue, message, waitAtMost)) {
+            throw new AmqpException("There is no queue " + queue);
         }
     }
 
-    private static boolean isSafe(CorrelationData sent, Duration waitAtMost) {
+    public void publish(String exchange, String type, Object message, Duration waitAtMost) {
+        send(exchange, type, message, waitAtMost);
+    }
+
+    private boolean send(String exchange, String route, Object message, Duration waitAtMost) {
+        CorrelationData sent = new CorrelationData(UUID.randomUUID().toString());
+        rabbit.convertAndSend(exchange, route, message, sent);
+        if (!isKept(sent, waitAtMost)) {
+            throw new AmqpException("RabbitMQ did not keep the message for " + route);
+        }
+        return sent.getReturned() == null;
+    }
+
+    private static boolean isKept(CorrelationData sent, Duration waitAtMost) {
         try {
-            return sent.getFuture().get(waitAtMost.toMillis(), TimeUnit.MILLISECONDS).ack() && sent.getReturned() == null;
+            return sent.getFuture().get(waitAtMost.toMillis(), TimeUnit.MILLISECONDS).ack();
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return false;

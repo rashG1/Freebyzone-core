@@ -16,8 +16,8 @@ public record ClaimSettings(
         @Min(1) int jobTries,
         @NotNull Duration confirmTimeout,
         @NotNull Duration offerMemory,
-        @NotNull Duration pendingMemory,
-        @NotNull Duration answerMemory,
+        @NotNull Duration waitingMemory,
+        @NotNull Duration soldOutMemory,
         @Min(1) int perMinute
 ) {
 
