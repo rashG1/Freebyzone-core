@@ -1,18 +1,27 @@
 package com.freebyzone.core.support;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -91,5 +100,51 @@ public abstract class IntegrationTest {
         UUID shopId = UUID.fromString((String) read(post(shopOwner, "/api/shops", shopDetails("Lake Road Cafe"))).get("id"));
         read(post(admin, "/api/admin/shops/" + shopId + "/decision", Map.of("decision", "APPROVE")));
         return shopId;
+    }
+
+    protected static String newLink() {
+        return "room-" + UUID.randomUUID().toString().substring(0, 13);
+    }
+
+    protected static Map<String, Object> roomDetails(String link) {
+        return Map.of("name", "Lake Road Lounge", "about", "Our own page with the best offers.",
+                "link", link, "color", "LOTUS");
+    }
+
+    protected static Map<String, Object> roomRequest(String plan, String link) {
+        return Map.of("plan", plan, "room", roomDetails(link));
+    }
+
+    protected Map<String, Object> decide(Map<String, Object> room, Map<String, Object> decision) {
+        return read(post(admin, "/api/admin/rooms/" + room.get("id") + "/decision", decision));
+    }
+
+    protected Map<String, Object> approve(Map<String, Object> room) {
+        return decide(room, Map.of("decision", "APPROVE"));
+    }
+
+    protected RestTestClient.ResponseSpec upload(UUID user, String path, byte[] picture) {
+        MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
+        form.add("file", new ByteArrayResource(picture) {
+            @Override
+            public String getFilename() {
+                return "picture.png";
+            }
+        });
+        return client.post().uri(path)
+                .header("Authorization", "Bearer " + TestTokens.of(user, "CUSTOMER"))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(form)
+                .exchange();
+    }
+
+    protected static byte[] picture(int width, int height) {
+        ByteArrayOutputStream result = new ByteArrayOutputStream();
+        try {
+            ImageIO.write(new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), "png", result);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+        return result.toByteArray();
     }
 }
