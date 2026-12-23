@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { SampleNote } from "@/components/dashboard/sample-note";
 import { Scanner } from "@/components/dashboard/scanner";
-import { requireRole } from "@/lib/session/user";
+import { requireShop } from "@/lib/api/mine";
 
 export const metadata: Metadata = { title: "Scan a QR code" };
 
 export default async function ScanPage() {
-  await requireRole("/shop/scan", ["SHOP_OWNER", "SHOP_STAFF"]);
+  await requireShop("/shop/scan");
   return (
-    <div className="flex w-full max-w-md flex-col gap-5">
-      <SampleNote />
+    <div className="w-full max-w-md">
       <Scanner />
     </div>
   );
