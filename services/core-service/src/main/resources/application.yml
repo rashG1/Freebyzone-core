@@ -53,6 +53,14 @@ freebyzone:
       - new
       - official
       - support
+  offers:
+    plan-ahead: ${OFFER_PLAN_AHEAD:30d}
+    lock-before-opening: ${OFFER_LOCK_BEFORE_OPENING:1m}
+    shortest-open-time: ${OFFER_SHORTEST_OPEN_TIME:10m}
+    longest-use-time: ${OFFER_LONGEST_USE_TIME:90d}
+    results-after: ${DRAW_RESULTS_AFTER:10m}
+    results-within: ${DRAW_RESULTS_WITHIN:7d}
+    winner-confirms: ${DRAW_WINNER_CONFIRMS:24h}
   images:
     longest-side: ${IMAGE_LONGEST_SIDE:1600}
     max-pixels: ${IMAGE_MAX_PIXELS:25000000}
