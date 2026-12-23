@@ -1,5 +1,7 @@
 package com.freebyzone.auth.service;
 
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,13 +34,13 @@ public class AuthService {
         this.dummyHash = encoder.encode("not-a-real-password");
     }
 
-    public void sendRegistrationCode(String phone) {
+    public Optional<String> sendRegistrationCode(String phone) {
         String code = phoneCodes.create(phone);
-        if (users.existsByPhone(phone)) {
-            sms.send(phone, "You already have a FreebyZone account. Please log in.");
-        } else {
-            sms.send(phone, "Your FreebyZone code is " + code + ". Do not share it.");
-        }
+        String message = users.existsByPhone(phone)
+                ? "You already have a FreebyZone account. Please log in."
+                : "Your FreebyZone code is " + code + ". Do not share it.";
+        sms.send(phone, message);
+        return sms.messageForScreen(message);
     }
 
     @Transactional(noRollbackFor = AuthException.class)
