@@ -5,12 +5,20 @@ Freebyzone-core/
 ├── .github/
 │   └── workflows/
 │       ├── api-gateway.yml
-│       └── auth-service.yml
+│       ├── auth-service.yml
+│       ├── core-service.yml
+│       ├── deployment.yml
+│       ├── java-service.yml
+│       └── web.yml
 ├── .mvn/
 │   └── wrapper/
 │       └── maven-wrapper.properties
 ├── deployment/
 │   ├── docker/
+│   │   ├── postgres/
+│   │   │   └── create-databases.sql
+│   │   ├── .env.example
+│   │   ├── create-keys.sh
 │   │   ├── docker-compose.dev.yml
 │   │   ├── docker-compose.test.yml
 │   │   └── docker-compose.yml
@@ -20,32 +28,69 @@ Freebyzone-core/
 │   │   │   │   ├── configmap.yaml
 │   │   │   │   ├── deployment.yaml
 │   │   │   │   ├── hpa.yaml
+│   │   │   │   ├── networkpolicy.yaml
 │   │   │   │   └── service.yaml
+│   │   │   ├── Chart.lock
 │   │   │   ├── Chart.yaml
 │   │   │   └── values.yaml
-│   │   └── auth-service/
+│   │   ├── auth-service/
+│   │   │   ├── templates/
+│   │   │   │   ├── configmap.yaml
+│   │   │   │   ├── deployment.yaml
+│   │   │   │   ├── hpa.yaml
+│   │   │   │   ├── networkpolicy.yaml
+│   │   │   │   └── service.yaml
+│   │   │   ├── Chart.lock
+│   │   │   ├── Chart.yaml
+│   │   │   └── values.yaml
+│   │   ├── common/
+│   │   │   ├── templates/
+│   │   │   │   ├── _configmap.tpl
+│   │   │   │   ├── _deployment.tpl
+│   │   │   │   ├── _hpa.tpl
+│   │   │   │   ├── _names.tpl
+│   │   │   │   ├── _networkpolicy.tpl
+│   │   │   │   └── _service.tpl
+│   │   │   └── Chart.yaml
+│   │   ├── core-service/
+│   │   │   ├── templates/
+│   │   │   │   ├── configmap.yaml
+│   │   │   │   ├── deployment.yaml
+│   │   │   │   ├── hpa.yaml
+│   │   │   │   ├── networkpolicy.yaml
+│   │   │   │   └── service.yaml
+│   │   │   ├── Chart.lock
+│   │   │   ├── Chart.yaml
+│   │   │   └── values.yaml
+│   │   └── web/
 │   │       ├── templates/
 │   │       │   ├── configmap.yaml
 │   │       │   ├── deployment.yaml
 │   │       │   ├── hpa.yaml
+│   │       │   ├── networkpolicy.yaml
 │   │       │   └── service.yaml
+│   │       ├── Chart.lock
 │   │       ├── Chart.yaml
 │   │       └── values.yaml
-│   └── kubernetes/
-│       ├── config/
-│       ├── local/
-│       │   ├── ingress.yaml
-│       │   └── namespace.yaml
-│       └── monitoring/
+│   ├── kubernetes/
+│   │   ├── config/
+│   │   ├── local/
+│   │   │   ├── ingress.yaml
+│   │   │   └── namespace.yaml
+│   │   └── monitoring/
+│   └── smoke-test.mjs
 ├── docs/
 │   ├── api/
+│   │   └── endpoints.md
 │   ├── architecture/
+│   │   ├── architecture.svg
 │   │   ├── microservices.md
 │   │   ├── request-flow.md
 │   │   └── system-architecture.md
 │   ├── business-rules/
 │   ├── database/
 │   ├── deployment/
+│   │   └── deployment-guide.md
 │   ├── security/
 │   ├── file-structure.md
 │   └── freebyzone-plan.html
@@ -223,8 +268,10 @@ Freebyzone-core/
 │   │   │   │   ├── test-message.test.ts
 │   │   │   │   └── test-message.ts
 │   │   │   └── proxy.ts
+│   │   ├── .dockerignore
 │   │   ├── .env.example
 │   │   ├── .gitignore
+│   │   ├── Dockerfile
 │   │   ├── eslint.config.mjs
 │   │   ├── next.config.ts
 │   │   ├── package-lock.json
@@ -237,21 +284,44 @@ Freebyzone-core/
 │   └── terraform/
 │       ├── environments/
 │       │   ├── development/
+│       │   │   ├── .terraform.lock.hcl
 │       │   │   ├── main.tf
 │       │   │   ├── outputs.tf
 │       │   │   ├── terraform.tfvars.example
-│       │   │   └── variables.tf
+│       │   │   ├── variables.tf
+│       │   │   └── versions.tf
 │       │   └── production/
 │       │       ├── main.tf
 │       │       ├── outputs.tf
 │       │       ├── terraform.tfvars.example
 │       │       └── variables.tf
 │       └── modules/
+│           ├── cache/
+│           │   ├── main.tf
+│           │   └── variables.tf
 │           ├── database/
+│           │   ├── main.tf
+│           │   └── variables.tf
 │           ├── kubernetes/
+│           │   ├── main.tf
+│           │   ├── variables.tf
+│           │   └── versions.tf
+│           ├── messaging/
+│           │   ├── main.tf
+│           │   └── variables.tf
 │           ├── networking/
+│           │   ├── main.tf
+│           │   ├── outputs.tf
+│           │   ├── variables.tf
+│           │   └── versions.tf
 │           ├── security/
+│           │   ├── main.tf
+│           │   ├── variables.tf
+│           │   └── versions.tf
 │           └── storage/
+│               ├── main.tf
+│               ├── variables.tf
+│               └── versions.tf
 ├── services/
 │   ├── api-gateway/
 │   │   ├── src/
@@ -346,6 +416,7 @@ Freebyzone-core/
 │   │   │           ├── support/
 │   │   │           │   ├── IntegrationTest.java
 │   │   │           │   └── TestKeys.java
+│   │   │           ├── HealthTest.java
 │   │   │           ├── LoginTest.java
 │   │   │           ├── ShopOwnerTest.java
 │   │   │           └── UserAdminTest.java
@@ -516,12 +587,14 @@ Freebyzone-core/
 │       │           │   └── RoomTest.java
 │       │           ├── shop/
 │       │           │   └── ShopTest.java
-│       │           └── support/
-│       │               ├── IntegrationTest.java
-│       │               └── TestTokens.java
-│       └── pom.xml
+│       │           ├── support/
+│       │           │   ├── IntegrationTest.java
+│       │           │   └── TestTokens.java
+│       │           └── HealthTest.java
+│       ├── Dockerfile
+│       ├── pom.xml
+│       └── README.md
 ├── .dockerignore
-├── .env.example
 ├── .gitattributes
 ├── .gitignore
 ├── CONTRIBUTING.md
