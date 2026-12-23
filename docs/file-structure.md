@@ -102,15 +102,41 @@ Freebyzone-core/
 │       │   ├── main/
 │       │   │   ├── java/com/freebyzone/auth/
 │       │   │   │   ├── config/
+│       │   │   │   │   ├── AuthProperties.java
+│       │   │   │   │   └── CorrelationIdFilter.java
 │       │   │   │   ├── controller/
+│       │   │   │   │   └── AuthController.java
 │       │   │   │   ├── dto/
+│       │   │   │   │   ├── AuthRequests.java
+│       │   │   │   │   └── TokenResponse.java
 │       │   │   │   ├── entity/
+│       │   │   │   │   ├── LoginSession.java
+│       │   │   │   │   ├── PhoneCode.java
+│       │   │   │   │   ├── Role.java
+│       │   │   │   │   ├── User.java
+│       │   │   │   │   └── UserStatus.java
 │       │   │   │   ├── exception/
+│       │   │   │   │   ├── AuthException.java
+│       │   │   │   │   └── GlobalErrorHandler.java
 │       │   │   │   ├── repository/
+│       │   │   │   │   ├── LoginSessionRepository.java
+│       │   │   │   │   ├── PhoneCodeRepository.java
+│       │   │   │   │   └── UserRepository.java
 │       │   │   │   ├── security/
+│       │   │   │   │   ├── AccessTokenService.java
+│       │   │   │   │   ├── LimitedPasswordEncoder.java
+│       │   │   │   │   └── SecurityConfig.java
 │       │   │   │   ├── service/
+│       │   │   │   │   ├── AuthService.java
+│       │   │   │   │   ├── LogSmsSender.java
+│       │   │   │   │   ├── PhoneCodeService.java
+│       │   │   │   │   ├── SessionService.java
+│       │   │   │   │   └── SmsSender.java
 │       │   │   │   └── AuthApplication.java
 │       │   │   └── resources/
+│       │   │       ├── db/migration/
+│       │   │       │   └── V1__create_auth_tables.sql
+│       │   │       └── application.yml
 │       │   └── test/
 │       ├── Dockerfile
 │       ├── pom.xml
