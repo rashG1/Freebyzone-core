@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --container-page: 74rem;
   --color-lotus: #c2185b;
   --color-lotus-dark: #8e1040;
   --color-link: #b3164d;
@@ -16,6 +17,9 @@
   --color-royal-tint: #e3ecf9;
   --color-royal-line: #c9d5e6;
   --color-royal-field: #5d7296;
+  --color-leaf: #2e7038;
+  --color-sunset: #b8420f;
+  --color-ocean: #0b6f7e;
   --font-sans: var(--font-noto), var(--font-noto-sinhala), sans-serif;
   --font-display: var(--font-stick), sans-serif;
 }
