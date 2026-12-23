@@ -1,164 +1,224 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Choice } from "@/components/choice";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
-import { OfferArt } from "@/components/offer-art";
+import { OfferPicture } from "@/components/offer-picture";
+import { Photo } from "@/components/photo";
+import { Select } from "@/components/select";
+import { TextArea } from "@/components/text-area";
+import { useAction } from "@/components/use-action";
+import { categories, offerKinds, type Category, type OfferKind, type Place } from "@/lib/api/types";
 import { localDateTime } from "@/lib/dates";
-import { offerSchema } from "@/lib/offer-form";
-import type { OfferArt as Art, OfferKind } from "@/lib/offers";
+import { problemsOf, type Problems } from "@/lib/form-problems";
+import { categoryNames, kindNames } from "@/lib/looks";
+import { offerSchema, type OfferDraft } from "@/lib/offer-form";
+import { amount, availability } from "@/lib/offer-text";
 
-const kinds: { id: OfferKind; label: string; text: string }[] = [
-  { id: "instant", label: "Claim now", text: "Limited stock. First to claim gets it." },
-  { id: "draw", label: "Draw", text: "Few prizes, many people. Winners are random." },
-  { id: "open", label: "Open to everyone", text: "No stock limit, such as 20% off." },
-];
+type OfferFormProps = { places: Place[]; draft: OfferDraft; shopName: string; offerId?: string; live?: boolean };
 
-const pictures: { id: Art; label: string }[] = [
-  { id: "coffee", label: "Coffee" },
-  { id: "kottu", label: "Food" },
-  { id: "phones", label: "Phones" },
-  { id: "haircut", label: "Salon" },
-];
+const categoryOptions = categories.map((value) => ({ value, label: categoryNames[value] }));
 
-type OfferFormProps = { shopName: string; opens: string; closes: string };
+export function OfferForm({ places, draft, shopName, offerId, live = false }: OfferFormProps) {
+  const router = useRouter();
+  const { busy, problem, send } = useAction();
+  const [problems, setProblems] = useState<Problems>({});
+  const [roomId, setRoomId] = useState(draft.roomId);
+  const [kind, setKind] = useState<OfferKind>(draft.kind);
+  const [category, setCategory] = useState<Category>(draft.category);
+  const [title, setTitle] = useState(draft.title);
+  const [stock, setStock] = useState(draft.stock);
+  const [imageId, setImageId] = useState(draft.imageId);
+  const [openNow, setOpenNow] = useState(draft.opens === "");
 
-export function OfferForm({ shopName, opens, closes }: OfferFormProps) {
-  const [kind, setKind] = useState<OfferKind>("instant");
-  const [art, setArt] = useState<Art>("coffee");
-  const [title, setTitle] = useState("");
-  const [stock, setStock] = useState("20");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [checked, setChecked] = useState(false);
+  const place = places.find((item) => (item.roomId ?? "") === roomId) ?? places[0];
+  const plan = place?.plan;
+  const items = Math.max(0, Math.floor(Number(stock)) || 0);
 
-  const amount = Number(stock) > 0 ? Number(stock).toLocaleString("en-US") : "0";
-  const line = { instant: `${amount} available`, draw: `${amount} prizes, free to enter`, open: "Open to everyone" }[kind];
-
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const parsed = offerSchema(localDateTime()).safeParse({
-      ...Object.fromEntries(data),
-      stock: data.get("stock") || undefined,
-      weekly: data.has("weekly"),
-    });
-    const problems: Record<string, string> = {};
-    for (const issue of parsed.error?.issues ?? []) problems[String(issue.path[0])] ??= issue.message;
-    setErrors(problems);
-    setChecked(parsed.success);
+    const parsed = offerSchema(localDateTime()).safeParse(Object.fromEntries(new FormData(event.currentTarget)));
+    setProblems(problemsOf(parsed.error));
+    if (!parsed.success) return;
+    const saved = offerId
+      ? await send("PUT", `offers/${offerId}`, parsed.data)
+      : await send("POST", "offers", { roomId: roomId || null, offer: parsed.data });
+    if (!saved) return;
+    router.push("/shop");
+    router.refresh();
+  }
+
+  function choosePlace(id: string) {
+    setRoomId(id);
+    setImageId("");
   }
 
   return (
-    <form noValidate onSubmit={submit} onChange={() => setChecked(false)} className="flex flex-col gap-8 lg:flex-row lg:items-start">
+    <form noValidate onSubmit={save} className="flex flex-col gap-8 lg:flex-row lg:items-start">
       <div className="flex min-w-0 flex-col gap-6 lg:flex-3">
-        <fieldset className="flex flex-col gap-2.5">
-          <legend className="mb-2.5 font-bold">How do people get it?</legend>
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            {kinds.map(({ id, label, text }) => (
-              <label
-                key={id}
-                className="flex cursor-pointer flex-col gap-1 rounded-lg border-2 border-field p-3.5 has-checked:border-ink has-checked:bg-ticket has-focus-visible:outline-3 has-focus-visible:outline-info"
-              >
-                <input type="radio" name="kind" value={id} checked={kind === id} onChange={() => setKind(id)} className="sr-only" />
-                <strong>{label}</strong>
-                <span className="text-sm">{text}</span>
+        {!offerId && (
+          <fieldset className="flex flex-col gap-2.5">
+            <legend className="mb-2.5 font-bold">Where do you want to publish it?</legend>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {places.map((item) => {
+                const full = item.liveOffers >= item.plan.liveOffers;
+                return (
+                  <Choice key={item.roomId ?? "common"} name="place" title={item.name} checked={(item.roomId ?? "") === roomId} disabled={full} onChange={() => choosePlace(item.roomId ?? "")}>
+                    <span className="text-sm">
+                      {item.plan.name} plan, {amount(item.liveOffers)} of {amount(item.plan.liveOffers)} live offers used
+                    </span>
+                    {full && <span className="text-sm font-semibold text-link">Full. Wait until one closes, or remove one.</span>}
+                  </Choice>
+                );
+              })}
+            </div>
+            {places.length === 1 && (
+              <p className="text-sm text-muted">
+                Want more offers, pictures and your own page?{" "}
+                <Link href="/shop/rooms" className="font-semibold text-link underline">
+                  Ask for a room
+                </Link>
+              </p>
+            )}
+          </fieldset>
+        )}
+        {live ? (
+          <Fixed draft={draft} />
+        ) : (
+          <>
+            <fieldset className="flex flex-col gap-2.5">
+              <legend className="mb-2.5 font-bold">How do people get it?</legend>
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {offerKinds.map((id) => (
+                  <Choice key={id} name="kind" value={id} title={kindNames[id].name} checked={kind === id} onChange={() => setKind(id)}>
+                    <span className="text-sm">{kindNames[id].text}</span>
+                  </Choice>
+                ))}
+              </div>
+            </fieldset>
+            {kind === "INSTANT" && (
+              <label className="flex items-start gap-3">
+                <input type="checkbox" name="keepOrder" value="yes" defaultChecked={draft.keepOrder} className="mt-1 size-5 shrink-0 accent-lotus" />
+                <span>
+                  <strong>Keep the exact order.</strong> The first to tap is always first, even when thousands tap together. Answers can take a little longer.
+                </span>
               </label>
-            ))}
-          </div>
-        </fieldset>
-        <Field
-          id="title"
-          label="Offer title"
-          maxLength={40}
-          placeholder="Free slice of cake"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          error={errors.title}
-        />
+            )}
+            <Field id="title" label="Offer title" maxLength={60} placeholder="Free slice of cake" value={title} onChange={(event) => setTitle(event.target.value)} error={problems.title} />
+            <TextArea id="about" label="What do people get?" rows={2} maxLength={160} placeholder="Any hot coffee, one cup for each person." defaultValue={draft.about} error={problems.about} />
+            <TextArea id="conditions" label="Conditions people must know first" maxLength={300} defaultValue={draft.conditions} hint="Write one sentence for each condition." error={problems.conditions} />
+          </>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
-          {kind !== "open" && (
+          {kind !== "OPEN" && (
             <Field
               id="stock"
-              label={kind === "draw" ? "Number of prizes" : "How many"}
+              label={kind === "DRAW" ? "Number of prizes" : "How many items"}
               type="number"
-              min={1}
+              inputMode="numeric"
+              min={live ? draft.stock : 1}
+              max={plan?.itemsPerOffer}
               value={stock}
               onChange={(event) => setStock(event.target.value)}
-              error={errors.stock}
+              hint={plan && `Up to ${amount(plan.itemsPerOffer)} in the ${plan.name} plan.`}
+              error={problems.stock}
             />
           )}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="art" className="font-semibold">
-              Picture
-            </label>
-            <select id="art" name="art" value={art} onChange={(event) => setArt(event.target.value as Art)} className="h-12 w-full rounded-md border-2 border-field bg-white px-3">
-              {pictures.map(({ id, label }) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Field id="opens" label="Opens" type="datetime-local" defaultValue={opens} error={errors.opens} />
-          <Field id="closes" label="Closes" type="datetime-local" defaultValue={closes} error={errors.closes} />
+          <Select id="category" label="Kind of offer" value={category} options={categoryOptions} onChange={(event) => setCategory(event.target.value as Category)} />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="conditions" className="font-semibold">
-            Conditions people must know first
-          </label>
-          <textarea
-            id="conditions"
-            name="conditions"
-            rows={3}
-            maxLength={300}
-            defaultValue="One for each person. No purchase needed."
-            aria-invalid={errors.conditions ? true : undefined}
-            aria-describedby={errors.conditions ? "conditions-help" : undefined}
-            className="w-full rounded-md border-2 border-field px-3.5 py-3"
-          />
-          {errors.conditions && (
-            <p id="conditions-help" className="text-sm font-semibold text-link">
-              {errors.conditions}
-            </p>
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-2.5 font-bold">When?</legend>
+          {live ? (
+            <input type="hidden" name="opens" value={draft.opens} />
+          ) : (
+            <>
+              <label className="flex min-h-11 items-center gap-3 sm:col-span-2">
+                <input type="checkbox" checked={openNow} onChange={(event) => setOpenNow(event.target.checked)} className="size-5 shrink-0 accent-lotus" />
+                Open it as soon as I publish
+              </label>
+              {!openNow && <Field id="opens" label="Opens" type="datetime-local" defaultValue={draft.opens || draft.closes} error={problems.opens} />}
+            </>
           )}
-        </div>
-        <label className="flex min-h-11 items-center gap-3">
-          <input type="checkbox" name="weekly" className="size-5 shrink-0 accent-lotus" />
-          <span>
-            <strong>Repeat every week</strong> as Quiet Hours
-          </span>
-        </label>
+          <Field
+            id="closes"
+            label="Closes"
+            type="datetime-local"
+            min={live ? draft.closes : undefined}
+            defaultValue={draft.closes}
+            hint={plan && `Up to ${plan.daysPerOffer} days after it opens.`}
+            error={problems.closes}
+          />
+          {kind === "DRAW" && <Field id="results" label="Results" type="datetime-local" min={live ? draft.results : undefined} defaultValue={draft.results} hint="Winners are picked at this time." error={problems.results} />}
+          <Field
+            id="useUntil"
+            label="People can use it until"
+            type="datetime-local"
+            min={live ? draft.useUntil : undefined}
+            defaultValue={draft.useUntil}
+            hint={kind === "DRAW" ? "Give winners a day to confirm, and time to visit." : undefined}
+            error={problems.useUntil}
+          />
+        </fieldset>
+        {place && place.images.length > 0 && (
+          <fieldset className="flex flex-col gap-2.5">
+            <legend className="mb-2.5 font-bold">Picture</legend>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <Choice name="imageId" value="" title="Drawing" checked={imageId === ""} onChange={() => setImageId("")} />
+              {place.images.map((id, index) => (
+                <Choice key={id} name="imageId" value={id} title={`Picture ${index + 1}`} checked={imageId === id} onChange={() => setImageId(id)}>
+                  <Photo id={id} alt="" sizes="180px" className="aspect-[2/1] w-full rounded-md" />
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {place?.roomId && place.plan.pinnedOffers > 0 && (
+          <Select
+            id="pin"
+            label="Put it at the top of your room"
+            defaultValue={draft.pin}
+            options={[
+              { value: "", label: "No, show it in the normal order" },
+              ...Array.from({ length: place.plan.pinnedOffers }, (_, index) => ({ value: String(index + 1), label: `Place ${index + 1}` })),
+            ]}
+          />
+        )}
       </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:flex-2">
+      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:flex-2">
         <h2 className="font-sans text-base">What customers will see</h2>
         <div className="overflow-hidden rounded-xl bg-tint">
-          <OfferArt art={art} className="aspect-[2/1] w-full" />
+          <OfferPicture offer={{ imageId: imageId || null, category, title: title || "Your offer" }} sizes="(min-width: 1024px) 400px, 100vw" className="aspect-[2/1] w-full" />
           <div className="flex flex-col gap-1 p-4">
-            <p className="text-sm text-muted">{shopName}</p>
+            <p className="text-sm text-muted">{place?.roomId ? place.name : shopName}</p>
             <p className="font-display text-3xl font-bold leading-none wrap-anywhere">{title || "Offer title"}</p>
-            <p className="pt-2 font-bold text-link">{line}</p>
+            <p className="pt-2 font-bold text-link">{availability({ kind, state: "UPCOMING", stock: items, remaining: items, entries: 0 })}</p>
           </div>
         </div>
         <p className="rounded-xl bg-tint p-4 text-[15px]">
-          After it goes live, you can add stock or time, but you can&apos;t reduce them or change how people get it.
+          {live
+            ? "This offer is live. You can add items and time, or change its picture. You can't make it smaller or change what you promised."
+            : "After it opens, you can add items or time, but you can't take them away or change what you promised."}
         </p>
-        <FormMessage text={Object.keys(errors).length > 0 ? "Please check the marked fields." : undefined} />
-        <button type="submit" className="btn bg-lotus text-lg text-white">
-          Schedule offer
+        <FormMessage text={Object.keys(problems).length > 0 ? "Please check the marked fields." : problem} />
+        <button type="submit" disabled={busy} className="btn bg-lotus text-lg text-white">
+          {busy ? "Saving" : offerId ? "Save changes" : "Publish offer"}
         </button>
-        <div role="status">
-          {checked && (
-            <div className="flex flex-col gap-1 rounded-xl bg-info-tint p-4">
-              <strong>Your offer is ready</strong>
-              <p className="text-[15px]">It isn&apos;t published, because saving offers is not available yet.</p>
-              <Link href="/shop" className="py-2 font-bold text-link">
-                Back to today
-              </Link>
-            </div>
-          )}
-        </div>
       </div>
     </form>
+  );
+}
+
+function Fixed({ draft }: { draft: OfferDraft }) {
+  return (
+    <>
+      <input type="hidden" name="kind" value={draft.kind} />
+      {draft.keepOrder && <input type="hidden" name="keepOrder" value="yes" />}
+      <input type="hidden" name="title" value={draft.title} />
+      <input type="hidden" name="about" value={draft.about} />
+      <input type="hidden" name="conditions" value={draft.conditions} />
+    </>
   );
 }
