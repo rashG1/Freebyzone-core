@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import { PasswordField } from "@/components/password-field";
-import { postAuth, type FormErrors } from "@/lib/api-client";
+import { postAuth, sendAuth, type FormErrors } from "@/lib/api-client";
 
 const RESEND_SECONDS = 60;
 
@@ -12,6 +12,7 @@ export function JoinForm({ onSuccess }: { onSuccess: () => void }) {
   const [phone, setPhone] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [wait, setWait] = useState(0);
+  const [testMessage, setTestMessage] = useState<string>();
   const [errors, setErrors] = useState<FormErrors | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -24,10 +25,11 @@ export function JoinForm({ onSuccess }: { onSuccess: () => void }) {
   async function sendCode(event?: FormEvent) {
     event?.preventDefault();
     setBusy(true);
-    const problem = await postAuth("register/code", { phone });
+    const result = await sendAuth("register/code", { phone });
     setBusy(false);
-    setErrors(problem);
-    if (problem) return;
+    setErrors(result.error);
+    if (result.error) return;
+    setTestMessage(result.testMessage);
     setCodeSent(true);
     setWait(RESEND_SECONDS);
   }
@@ -74,7 +76,13 @@ export function JoinForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <form key="details" method="post" onSubmit={register} className="flex flex-col gap-4">
-      <p>We sent an SMS to {phone}. The code works for 5 minutes.</p>
+      {testMessage ? (
+        <p role="status" className="rounded-md bg-ticket p-3">
+          <strong>Test mode, no SMS was sent.</strong> {testMessage}
+        </p>
+      ) : (
+        <p>We sent an SMS to {phone}. The code works for 5 minutes.</p>
+      )}
       {message}
       <Field
         id="code"

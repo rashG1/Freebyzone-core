@@ -16,8 +16,8 @@ export function fail(status: number, message: string, fields?: Record<string, st
   return NextResponse.json<AuthError>({ message, fields }, { status, headers: noStore });
 }
 
-export function done() {
-  return NextResponse.json({ ok: true }, { headers: noStore });
+export function done(extra: { testMessage?: string } = {}) {
+  return NextResponse.json({ ok: true, ...extra }, { headers: noStore });
 }
 
 export async function readInput<T>(request: Request, schema: z.ZodType<T>) {
