@@ -61,4 +61,5 @@ CREATE TABLE claims (
 CREATE INDEX claims_by_user ON claims (user_id, id DESC);
 CREATE INDEX claims_by_offer ON claims (offer_id, status, draw_place);
 CREATE INDEX claims_to_confirm ON claims (confirm_by) WHERE status = 'WON';
+CREATE INDEX claims_by_visit ON claims (redeemed_at) WHERE status = 'REDEEMED';
 CREATE INDEX claims_by_time ON claims USING brin (created_at);
