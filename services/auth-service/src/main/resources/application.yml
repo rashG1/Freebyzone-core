@@ -40,6 +40,7 @@ freebyzone:
     signing-private-key: ${JWT_SIGNING_PRIVATE_KEY:file:./keys/signing-private.pem}
     encryption-public-key: ${JWE_PUBLIC_KEY:file:./keys/encryption-public.pem}
     sms-provider: ${SMS_PROVIDER:none}
+    first-admin-phone: ${FIRST_ADMIN_PHONE:}
 
 management:
   endpoints:
