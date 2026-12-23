@@ -69,6 +69,7 @@ resource "kubernetes_stateful_set_v1" "store" {
           security_context {
             allow_privilege_escalation = false
             read_only_root_filesystem  = true
+            run_as_non_root            = true
 
             capabilities {
               drop = ["ALL"]
@@ -193,6 +194,11 @@ resource "kubernetes_stateful_set_v1" "store" {
         }
       }
     }
+  }
+
+  timeouts {
+    create = "5m"
+    update = "5m"
   }
 }
 
