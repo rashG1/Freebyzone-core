@@ -4,6 +4,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import javax.imageio.ImageIO;
@@ -146,5 +149,50 @@ public abstract class IntegrationTest {
             throw new UncheckedIOException(ex);
         }
         return result.toByteArray();
+    }
+
+    protected static Map<String, Object> offerDetails(String kind, Integer stock) {
+        Instant now = Instant.now();
+        Map<String, Object> offer = new HashMap<>(Map.of(
+                "kind", kind,
+                "category", "DRINKS",
+                "title", "Free coffee",
+                "about", "Any hot coffee, one cup for each person.",
+                "conditions", "One cup for each person.",
+                "opensAt", now,
+                "closesAt", now.plus(1, ChronoUnit.HOURS),
+                "useUntil", now.plus(2, ChronoUnit.HOURS)));
+        offer.put("stock", stock);
+        if (kind.equals("DRAW")) {
+            offer.put("resultsAt", now.plus(2, ChronoUnit.HOURS));
+            offer.put("useUntil", now.plus(3, ChronoUnit.DAYS));
+        }
+        return offer;
+    }
+
+    protected static Map<String, Object> with(Map<String, Object> details, String name, Object value) {
+        Map<String, Object> changed = new HashMap<>(details);
+        changed.put(name, value);
+        return changed;
+    }
+
+    protected static Map<String, Object> newOffer(Object roomId, Map<String, Object> details) {
+        Map<String, Object> request = new HashMap<>();
+        request.put("roomId", roomId);
+        request.put("offer", details);
+        return request;
+    }
+
+    protected Map<String, Object> publish(UUID shopOwner, Object roomId, Map<String, Object> details) {
+        return offerOf(read(post(shopOwner, "/api/offers", newOffer(roomId, details))));
+    }
+
+    @SuppressWarnings("unchecked")
+    protected static Map<String, Object> offerOf(Map<String, Object> mine) {
+        return (Map<String, Object>) mine.get("offer");
+    }
+
+    protected Map<String, Object> openRoom(UUID shopOwner, String plan) {
+        return approve(read(post(shopOwner, "/api/rooms", roomRequest(plan, newLink()))));
     }
 }
