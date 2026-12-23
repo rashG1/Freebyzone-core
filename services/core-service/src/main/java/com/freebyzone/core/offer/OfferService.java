@@ -102,6 +102,7 @@ public class OfferService {
             offers.flush();
             offers.addItems(offerId, added);
         }
+        events.publishEvent(new OfferChanged(offerId));
         return mine(ownerId, offerId);
     }
 
@@ -132,6 +133,7 @@ public class OfferService {
     private void remove(Offer offer) {
         offer.remove(Instant.now());
         events.publishEvent(new OfferRemoved(offer.getId()));
+        events.publishEvent(new OfferChanged(offer.getId()));
     }
 
     private void freePin(UUID roomId, Integer pin, UUID newOwner) {

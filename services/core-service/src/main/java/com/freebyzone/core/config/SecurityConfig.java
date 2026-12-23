@@ -24,7 +24,8 @@ public class SecurityConfig {
                                 "/api/offers/places").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/plans", "/api/shops/*", "/api/rooms", "/api/rooms/*",
                                 "/api/images/*", "/api/offers", "/api/offers/*").permitAll()
-                        .requestMatchers("/api/shops/**", "/api/rooms/**", "/api/offers/**").authenticated()
+                        .requestMatchers("/api/shops/**", "/api/rooms/**", "/api/offers/**",
+                                "/api/claims/**", "/api/redemptions/**").authenticated()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();
