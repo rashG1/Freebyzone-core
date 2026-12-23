@@ -166,7 +166,8 @@ Freebyzone-core/
 │   │   │   │   │   │   └── RequestLoggingFilter.java
 │   │   │   │   │   ├── security/
 │   │   │   │   │   │   ├── JwtAuthenticationFilter.java
-│   │   │   │   │   │   └── SecurityConfig.java
+│   │   │   │   │   │   ├── SecurityConfig.java
+│   │   │   │   │   │   └── TokenRelay.java
 │   │   │   │   │   └── ApiGatewayApplication.java
 │   │   │   │   └── resources/
 │   │   │   │       └── application.yml
