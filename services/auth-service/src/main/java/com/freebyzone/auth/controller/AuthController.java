@@ -11,6 +11,7 @@ import com.freebyzone.auth.dto.AuthRequests.Login;
 import com.freebyzone.auth.dto.AuthRequests.RefreshToken;
 import com.freebyzone.auth.dto.AuthRequests.Register;
 import com.freebyzone.auth.dto.AuthRequests.SendCode;
+import com.freebyzone.auth.dto.SendCodeResponse;
 import com.freebyzone.auth.dto.TokenResponse;
 import com.freebyzone.auth.service.AuthService;
 import com.freebyzone.auth.service.SessionService;
@@ -31,10 +32,8 @@ public class AuthController {
 
     @PostMapping("/register/code")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    void sendCode(@Valid @RequestBody SendCode request) {
-
-        auth.sendRegistrationCode(request.phone());
-
+    SendCodeResponse sendCode(@Valid @RequestBody SendCode request) {
+        return new SendCodeResponse(auth.sendRegistrationCode(request.phone()).orElse(null));
     }
 
     @PostMapping("/register")
