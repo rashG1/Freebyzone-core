@@ -14,6 +14,7 @@ import com.freebyzone.core.shop.ShopService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
@@ -129,6 +130,20 @@ public class RoomService {
         }
         images.delete(roomId, imageId);
         return view(room, shop);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Room> openRoom(UUID shopId, UUID roomId) {
+        return rooms.findByIdAndShopIdAndStatusNot(roomId, shopId, RoomStatus.DELETED)
+                .filter(room -> room.isOpen(Instant.now()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Room> openRooms(UUID shopId) {
+        Instant now = Instant.now();
+        return rooms.findByShopIdAndStatusNotOrderByCreatedAt(shopId, RoomStatus.DELETED).stream()
+                .filter(room -> room.isOpen(now))
+                .toList();
     }
 
     @Transactional(readOnly = true)
