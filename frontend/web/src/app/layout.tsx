@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans, Noto_Sans_Sinhala, Stick_No_Bills } from "next/font/google";
 import type { ReactNode } from "react";
 import { SessionProvider } from "@/components/session-provider";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { areasFor } from "@/lib/roles";
 import { getSessionStatus } from "@/lib/session/server";
+import { getUser } from "@/lib/session/user";
 import "./globals.css";
 
 const noto = Noto_Sans({ subsets: ["latin"], variable: "--font-noto" });
@@ -19,14 +19,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#c2185b" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const status = await getSessionStatus();
+  const active = (await getSessionStatus()) === "active";
+  const user = active ? await getUser() : null;
   return (
     <html lang="en" className={`${noto.variable} ${notoSinhala.variable} ${stick.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <SessionProvider active={status === "active"}>
-          <SiteHeader />
-          <main className="flex flex-1 flex-col">{children}</main>
-          <SiteFooter />
+        <SessionProvider active={active} areas={areasFor(user?.roles ?? [])}>
+          {children}
         </SessionProvider>
       </body>
     </html>

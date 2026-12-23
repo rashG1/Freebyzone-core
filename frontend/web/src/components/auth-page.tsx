@@ -8,7 +8,7 @@ type AuthPageProps = { mode: "login" | "join"; next: string; ended?: boolean };
 
 export function AuthPage({ mode, next, ended = false }: AuthPageProps) {
   const query = next === "/" ? "" : `?${new URLSearchParams({ next })}`;
-  const goNext = () => window.location.replace(next);
+  const goNext = (home = "/") => window.location.replace(next === "/" ? home : next);
   const tab = (active: boolean) =>
     `flex min-h-13 items-center justify-center font-bold ${active ? "bg-white" : "bg-line"}`;
 
@@ -26,7 +26,7 @@ export function AuthPage({ mode, next, ended = false }: AuthPageProps) {
         <div className="flex flex-col gap-4 p-5">
           <h1 className="text-4xl">{mode === "login" ? "Welcome back" : "Start with your phone"}</h1>
           {ended && <p className="rounded-md bg-info-tint p-3">Your login has ended. Log in to carry on.</p>}
-          {mode === "login" ? <LoginForm onSuccess={goNext} /> : <JoinForm onSuccess={goNext} />}
+          {mode === "login" ? <LoginForm onSuccess={goNext} /> : <JoinForm onSuccess={() => goNext()} />}
         </div>
       </div>
     </div>
