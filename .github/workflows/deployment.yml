@@ -1,0 +1,132 @@
+name: Deployment
+
+on:
+  push:
+    paths:
+      - deployment/**
+      - infrastructure/**
+      - services/*/Dockerfile
+      - services/*/src/main/resources/**
+      - frontend/web/Dockerfile
+      - frontend/web/next.config.ts
+      - .dockerignore
+      - .github/workflows/deployment.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TERRAFORM_DIR: infrastructure/terraform/environments/development
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.3
+      - name: Check the Terraform files
+        run: |
+          terraform fmt -check -recursive infrastructure/terraform
+          terraform -chdir="$TERRAFORM_DIR" init -backend=false -lockfile=readonly
+          terraform -chdir="$TERRAFORM_DIR" validate
+      - name: Check the Helm charts
+        run: |
+          for chart in api-gateway auth-service core-service web; do
+            helm dependency build "deployment/helm/$chart"
+            helm lint --strict "deployment/helm/$chart"
+          done
+
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Create keys and passwords
+        run: |
+          sh deployment/docker/create-keys.sh
+          chmod a+r services/*/keys/*.pem
+          for name in POSTGRES RABBITMQ REDIS; do
+            echo "${name}_PASSWORD=$(openssl rand -hex 16)" >> deployment/docker/.env
+          done
+          echo "COMPOSE_FILE=deployment/docker/docker-compose.yml:deployment/docker/docker-compose.test.yml" >> "$GITHUB_ENV"
+
+      - name: Build the images
+        run: docker compose build
+
+      - name: Start everything with Docker Compose
+        run: |
+          docker compose up --wait --wait-timeout 300
+          node deployment/smoke-test.mjs http://localhost:3000
+
+      - name: Show the containers
+        if: failure()
+        run: |
+          {
+            echo '```'
+            docker compose ps --all
+            docker compose logs --no-color --tail 40
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop Docker Compose
+        run: docker compose down --volumes
+
+      - name: Start a Kubernetes cluster
+        run: |
+          kind create cluster --name freebyzone --wait 2m
+          kind load docker-image --name freebyzone \
+            freebyzone/api-gateway:dev freebyzone/auth-service:dev freebyzone/core-service:dev freebyzone/web:dev
+
+      - name: Install everything with Terraform
+        run: |
+          terraform -chdir="$TERRAFORM_DIR" init -input=false -lockfile=readonly
+          terraform -chdir="$TERRAFORM_DIR" apply -input=false -auto-approve \
+            -var kube_context=kind-freebyzone -var traefik_service_type=ClusterIP
+
+      - name: Open the website through the ingress
+        run: |
+          kubectl -n traefik port-forward service/traefik 8080:80 &
+          node deployment/smoke-test.mjs http://freebyzone.localhost:8080
+
+      - name: Check the connections inside the cluster
+        run: |
+          kubectl -n freebyzone exec deploy/core-service -- wget -q -O - http://127.0.0.1:8082/actuator/health
+          kubectl -n freebyzone exec deploy/auth-service -- wget -q -O - http://127.0.0.1:8081/actuator/health
+          if kubectl -n freebyzone exec deploy/web -- wget -q -T 5 -O - http://core-service:8082/actuator/health; then
+            echo "::error::The website can reach core-service without the gateway"
+            exit 1
+          fi
+
+      - name: Show the cluster
+        if: failure()
+        run: |
+          {
+            echo '```'
+            kubectl get pods --all-namespaces
+            kubectl -n freebyzone get events --sort-by .lastTimestamp | tail -30
+            for app in api-gateway auth-service core-service web rabbitmq; do
+              echo "== $app"
+              kubectl -n freebyzone logs -l "app.kubernetes.io/name=$app" --tail 30
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
