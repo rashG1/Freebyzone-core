@@ -1,18 +1,18 @@
 import { cookies } from "next/headers";
 import { fail } from "@/lib/auth-api";
 import { callGateway } from "@/lib/gateway";
+import { isAllowedPath } from "@/lib/gateway-paths";
 import { isSameOrigin } from "@/lib/request-guard";
 import { ACCESS_COOKIE } from "@/lib/session/cookies";
 import { getSessionStatus } from "@/lib/session/server";
 
-const ALLOWED = new Set(["businesses", "rooms", "offers", "claims", "redemptions"]);
 const MAX_BODY = 1_000_000;
 
 async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   if (request.method !== "GET" && !isSameOrigin(request)) return fail(403, "This request was not allowed.");
 
   const { path } = await params;
-  if (!ALLOWED.has(path[0] ?? "") || path.some((part) => !/^[\w-]+$/.test(part))) return fail(404, "Not found.");
+  if (!isAllowedPath(path)) return fail(404, "Not found.");
   if ((await getSessionStatus()) === "unavailable") {
     return fail(503, "FreebyZone is not available right now. Please try again soon.");
   }

@@ -3,8 +3,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { callGateway } from "@/lib/gateway";
 import { isSameOrigin } from "@/lib/request-guard";
+import { homeFor } from "@/lib/roles";
 import { writeSession } from "@/lib/session/cookies";
 import { readTokens } from "@/lib/session/tokens";
+import { fetchUser } from "@/lib/session/user";
 
 export type AuthError = { message: string; fields?: Record<string, string> };
 
@@ -16,7 +18,7 @@ export function fail(status: number, message: string, fields?: Record<string, st
   return NextResponse.json<AuthError>({ message, fields }, { status, headers: noStore });
 }
 
-export function done(extra: { testMessage?: string } = {}) {
+export function done(extra: { testMessage?: string; home?: string } = {}) {
   return NextResponse.json({ ok: true, ...extra }, { headers: noStore });
 }
 
@@ -45,7 +47,8 @@ export async function startSession(path: string, json: unknown) {
   const tokens = await readTokens(response);
   if (!tokens) return fail(503, UNAVAILABLE);
 
-  const result = done();
+  const found = await fetchUser(tokens.accessToken);
+  const result = done({ home: found.status === "found" ? homeFor(found.user.roles) : "/" });
   writeSession(result.cookies, tokens);
   return result;
 }

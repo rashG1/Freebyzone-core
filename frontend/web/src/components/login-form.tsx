@@ -4,9 +4,9 @@ import { useState, type FormEvent } from "react";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import { PasswordField } from "@/components/password-field";
-import { postAuth, type FormErrors } from "@/lib/api-client";
+import { sendAuth, type FormErrors } from "@/lib/api-client";
 
-export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
+export function LoginForm({ onSuccess }: { onSuccess: (home: string) => void }) {
   const [errors, setErrors] = useState<FormErrors | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -14,10 +14,10 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setBusy(true);
-    const problem = await postAuth("login", { phone: data.get("phone"), password: data.get("password") });
-    setErrors(problem);
-    if (problem) setBusy(false);
-    else onSuccess();
+    const { error, home } = await sendAuth("login", { phone: data.get("phone"), password: data.get("password") });
+    setErrors(error);
+    if (error) setBusy(false);
+    else onSuccess(home ?? "/");
   }
 
   return (

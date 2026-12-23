@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LoginForm } from "@/components/login-form";
+import type { Area } from "@/lib/roles";
 
 type Session = {
   signedIn: boolean;
+  areas: Area[];
   requestLogin: () => Promise<boolean>;
   apiFetch: (path: string, init?: RequestInit) => Promise<Response>;
 };
@@ -19,7 +21,9 @@ export function useSession() {
   return session;
 }
 
-export function SessionProvider({ active, children }: { active: boolean; children: ReactNode }) {
+type SessionProviderProps = { active: boolean; areas: Area[]; children: ReactNode };
+
+export function SessionProvider({ active, areas, children }: SessionProviderProps) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const waiting = useRef<((loggedIn: boolean) => void)[]>([]);
@@ -73,7 +77,7 @@ export function SessionProvider({ active, children }: { active: boolean; childre
   }, [signedIn, requestLogin]);
 
   return (
-    <SessionContext value={{ signedIn, requestLogin, apiFetch }}>
+    <SessionContext value={{ signedIn, areas, requestLogin, apiFetch }}>
       {children}
       <dialog
         ref={dialog}
