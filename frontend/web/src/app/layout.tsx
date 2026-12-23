@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans, Noto_Sans_Sinhala, Stick_No_Bills } from "next/font/google";
 import type { ReactNode } from "react";
 import { SessionProvider } from "@/components/session-provider";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { getSessionStatus } from "@/lib/session/server";
 import "./globals.css";
 
@@ -24,9 +22,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" className={`${noto.variable} ${notoSinhala.variable} ${stick.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <SessionProvider active={status === "active"}>
-          <SiteHeader />
-          <main className="flex flex-1 flex-col">{children}</main>
-          <SiteFooter />
+          {children}
         </SessionProvider>
       </body>
     </html>
