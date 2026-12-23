@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.freebyzone.auth.dto.UserResponse;
 import com.freebyzone.auth.entity.Role;
 import com.freebyzone.auth.entity.User;
+import com.freebyzone.auth.entity.UserStatus;
 import com.freebyzone.auth.exception.AuthException;
 import com.freebyzone.auth.repository.UserRepository;
 
@@ -31,42 +32,28 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse addShopOwner(UUID adminId, String phone) {
-        requireAdmin(adminId);
-        User user = users.findByPhone(phone).orElseThrow(UserService::userNotFound);
-        if (!user.isActive()) {
-            throw new AuthException(HttpStatus.CONFLICT, "This account is suspended.");
-        }
-        user.addRole(Role.SHOP_OWNER);
-        log.info("Admin {} added SHOP_OWNER to user {}", adminId, user.getId());
-        return UserResponse.from(user);
+    public void makeShopOwner(UUID userId) {
+        users.findById(userId).filter(User::isActive).ifPresent(user -> {
+            user.addRole(Role.SHOP_OWNER);
+            log.info("User {} is now a shop owner", userId);
+        });
     }
 
     @Transactional
-    public UserResponse removeShopOwner(UUID adminId, UUID userId) {
-        requireAdmin(adminId);
-        User user = users.findById(userId).orElseThrow(UserService::userNotFound);
-        user.removeRole(Role.SHOP_OWNER);
-        log.info("Admin {} removed SHOP_OWNER from user {}", adminId, userId);
-        return UserResponse.from(user);
-    }
-
-    private void requireAdmin(UUID userId) {
-        if (!activeUser(userId).getRoles().contains(Role.ADMIN)) {
-            throw new AuthException(HttpStatus.FORBIDDEN, "Only an admin can do this.");
-        }
+    public void endShopOwner(UUID userId) {
+        users.findById(userId).ifPresent(user -> {
+            user.removeRole(Role.SHOP_OWNER);
+            log.info("User {} is no longer a shop owner", userId);
+        });
     }
 
     private User activeUser(UUID userId) {
         User user = users.findById(userId)
+                .filter(found -> found.getStatus() != UserStatus.DELETED)
                 .orElseThrow(() -> new AuthException(HttpStatus.UNAUTHORIZED, "Please log in again."));
         if (!user.isActive()) {
             throw new AuthException(HttpStatus.FORBIDDEN, "This account is suspended.");
         }
         return user;
-    }
-
-    private static AuthException userNotFound() {
-        return new AuthException(HttpStatus.NOT_FOUND, "No account was found. Ask them to join first.");
     }
 }
