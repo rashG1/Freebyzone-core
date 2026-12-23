@@ -16,6 +16,12 @@ spring:
     password: ${AUTH_DB_PASSWORD}
     hikari:
       maximum-pool-size: ${AUTH_DB_POOL_SIZE:10}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          authorities-claim-name: roles
+          authority-prefix: ROLE_
   jpa:
     open-in-view: false
     hibernate:
