@@ -28,10 +28,6 @@ public final class AuthRequests {
             @NotBlank @Size(max = 128) String password) {
     }
 
-    public record AddShopOwner(
-            @NotBlank @Pattern(regexp = PHONE, message = PHONE_MESSAGE) String phone) {
-    }
-
     public record RefreshToken(
             @NotBlank @Size(max = 200) String refreshToken) {
     }

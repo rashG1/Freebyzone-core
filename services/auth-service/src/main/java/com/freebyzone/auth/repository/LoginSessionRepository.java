@@ -24,6 +24,10 @@ public interface LoginSessionRepository extends JpaRepository<LoginSession, UUID
     int revoke(UUID id, Instant now);
 
     @Modifying
+    @Query("UPDATE LoginSession s SET s.revokedAt = :now WHERE s.userId = :userId AND s.revokedAt IS NULL")
+    int revokeAllOf(UUID userId, Instant now);
+
+    @Modifying
     @Query("""
             UPDATE LoginSession s SET s.revokedAt = :now
              WHERE s.id = :id AND s.tokenHash = :hash AND s.revokedAt IS NULL

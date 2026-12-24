@@ -41,7 +41,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/offers", "/api/offers/*", "/api/businesses/*", "/api/rooms/*").permitAll()
+                                "/api/plans", "/api/shops/*", "/api/rooms", "/api/rooms/*", "/api/images/*",
+                                "/api/offers", "/api/offers/*").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
