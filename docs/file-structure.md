@@ -3,6 +3,8 @@
 ```text
 Freebyzone-core/
 ├── .github/
+│   ├── scripts/
+│   │   └── report.sh
 │   └── workflows/
 │       ├── api-gateway.yml
 │       ├── auth-service.yml
