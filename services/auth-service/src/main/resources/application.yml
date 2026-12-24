@@ -5,8 +5,6 @@ server:
 spring:
   application:
     name: auth-service
-  config:
-    import: optional:file:../../deployment/docker/.env[.properties]
   autoconfigure:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   threads:
@@ -15,14 +13,14 @@ spring:
   datasource:
     url: ${AUTH_DB_URL:jdbc:postgresql://localhost:5432/freebyzone_auth}
     username: ${AUTH_DB_USER:fzc}
-    password: ${AUTH_DB_PASSWORD:${POSTGRES_PASSWORD}}
+    password: ${AUTH_DB_PASSWORD}
     hikari:
       maximum-pool-size: ${AUTH_DB_POOL_SIZE:10}
   rabbitmq:
     host: ${AUTH_RABBIT_HOST:localhost}
     port: ${AUTH_RABBIT_PORT:5672}
     username: ${AUTH_RABBIT_USER:fzc}
-    password: ${AUTH_RABBIT_PASSWORD:${RABBITMQ_PASSWORD}}
+    password: ${AUTH_RABBIT_PASSWORD}
     publisher-confirm-type: correlated
     listener:
       simple:
@@ -70,11 +68,6 @@ freebyzone:
     confirm-timeout: 5s
 
 management:
-  endpoint:
-    health:
-      group:
-        readiness:
-          include: readinessState,db
   endpoints:
     web:
       exposure:

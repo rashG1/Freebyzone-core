@@ -49,12 +49,3 @@ Thumbs.db
 
 ### Local token keys ###
 keys/
-
-### Helm ###
-deployment/helm/*/charts/
-
-### Terraform ###
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars

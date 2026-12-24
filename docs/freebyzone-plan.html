@@ -150,7 +150,7 @@ footer{padding:36px 0 56px;color:var(--soft)}
 </ol>
 <div class="grid">
 <div class="card"><h3>Why offers and claims stay together</h3><p>Reducing stock and saving the claim must happen in one database transaction. Splitting them makes overselling much harder to prevent.</p></div>
-<div class="card"><h3>Login tokens: JWE</h3><p><code>auth-service</code> signs each token, then encrypts it. The signature proves who made it, and the encryption hides what is inside.</p><p>The gateway decrypts the token and passes on only the signed part. Each service checks the signature, issuer, audience and expiry again.</p></div>
+<div class="card"><h3>Login tokens: JWE</h3><p><code>auth-service</code> signs each token, then encrypts it. The signature proves who made it, and the encryption hides what is inside.</p><p>The gateway and <code>core-service</code> decrypt the token and check the signature, issuer, audience and expiry.</p></div>
 <div class="card"><h3>Add only when needed</h3><ul><li><strong>RabbitMQ:</strong> notifications, extra claims at busy times and <code>QUEUED</code> offers</li><li><strong>Waiting room:</strong> if load tests show a rush the system can't handle</li><li><strong>Kubernetes:</strong> when a few servers aren't enough</li></ul></div>
 </div>
 </section>
@@ -226,17 +226,13 @@ WHERE id = :offerId AND status = 'LIVE' AND remaining &gt; 0;
 </section>
 
 <section id="decide">
-<h2>Decided</h2>
+<h2>Still to decide</h2>
 <div class="card"><ul>
-<li><strong>Services.</strong> Two for now: <code>auth-service</code> and <code>core-service</code>. Notifications can become a third one later.</li>
-<li><strong>Limits.</strong> The free plan has 2 live offers with up to 100 items each. All limits are in <code>plans.yml</code>.</li>
-<li><strong>Time limits.</strong> Winners have 24 hours to confirm. Each shop chooses until when a claim can be used.</li>
-</ul></div>
-<h2 style="margin-top:32px">Still to decide</h2>
-<div class="card"><ul>
+<li><strong>Number of services.</strong> The gateway's <code>ServiceUrls.java</code> lists five: auth, business, offer, claim and redemption. This plan recommends two: auth and core.</li>
 <li><strong>First city and category.</strong> For example, cafés in one city.</li>
 <li><strong>Prices.</strong> Set the visit fee and package prices after the café test. Also decide whether package shops still pay the visit fee.</li>
-<li><strong>Production.</strong> Which cloud, domain and SMS company to use.</li>
+<li><strong>Free limits.</strong> How many live offers a shop can have on the common dashboard. A starting point is 2.</li>
+<li><strong>Time limits.</strong> How long winners have to confirm, and how long a claim stays valid.</li>
 <li><strong>Legal check.</strong> Ask a local lawyer about prize draws, consumer rules and personal data.</li>
 </ul></div>
 </section>
