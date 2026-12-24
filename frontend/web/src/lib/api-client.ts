@@ -1,7 +1,7 @@
 export type FormErrors = { message: string; fields?: Record<string, string> };
 export type AuthResult = { error: FormErrors | null; testMessage?: string; home?: string };
 
-const OFFLINE = "You seem to be offline. Check your connection and try again.";
+export const OFFLINE = "You seem to be offline. Check your connection and try again.";
 
 export async function sendAuth(path: string, body: unknown = {}): Promise<AuthResult> {
   try {
@@ -22,7 +22,8 @@ export async function postAuth(path: string, body?: unknown) {
 }
 
 export async function readMessage(response: Response) {
-  const body = (await response.json().catch(() => null)) as { detail?: unknown; message?: unknown } | null;
+  const body = (await response.json().catch(() => null)) as { detail?: unknown; message?: unknown; errors?: unknown } | null;
   const text = body?.detail ?? body?.message;
-  return typeof text === "string" ? text : "Something went wrong. Please try again.";
+  const errors = Array.isArray(body?.errors) ? body.errors.filter((error) => typeof error === "string") : [];
+  return typeof text === "string" ? [text, ...errors].join(" ") : "Something went wrong. Please try again.";
 }

@@ -65,15 +65,25 @@ Freebyzone-core/
 │   │   │   │   │   ├── offers/
 │   │   │   │   │   │   └── [id]/
 │   │   │   │   │   │       └── page.tsx
+│   │   │   │   │   ├── plans/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── rooms/
+│   │   │   │   │   │   ├── [link]/
+│   │   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   │   └── page.tsx
 │   │   │   │   │   ├── shops/
 │   │   │   │   │   │   └── [id]/
 │   │   │   │   │   │       └── page.tsx
 │   │   │   │   │   ├── layout.tsx
 │   │   │   │   │   └── page.tsx
 │   │   │   │   ├── admin/
-│   │   │   │   │   ├── accounts/
+│   │   │   │   │   ├── offers/
 │   │   │   │   │   │   └── page.tsx
-│   │   │   │   │   ├── owners/
+│   │   │   │   │   ├── rooms/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── shops/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   ├── users/
 │   │   │   │   │   │   └── page.tsx
 │   │   │   │   │   ├── layout.tsx
 │   │   │   │   │   └── page.tsx
@@ -89,13 +99,26 @@ Freebyzone-core/
 │   │   │   │   │   │   │   └── route.ts
 │   │   │   │   │   │   └── session/
 │   │   │   │   │   │       └── route.ts
-│   │   │   │   │   └── gateway/
-│   │   │   │   │       └── [...path]/
+│   │   │   │   │   ├── gateway/
+│   │   │   │   │   │   └── [...path]/
+│   │   │   │   │   │       └── route.ts
+│   │   │   │   │   └── images/
+│   │   │   │   │       └── [id]/
 │   │   │   │   │           └── route.ts
 │   │   │   │   ├── shop/
+│   │   │   │   │   ├── details/
+│   │   │   │   │   │   └── page.tsx
 │   │   │   │   │   ├── offers/
+│   │   │   │   │   │   ├── [id]/
+│   │   │   │   │   │   │   └── page.tsx
 │   │   │   │   │   │   └── new/
 │   │   │   │   │   │       └── page.tsx
+│   │   │   │   │   ├── rooms/
+│   │   │   │   │   │   ├── [id]/
+│   │   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   │   ├── new/
+│   │   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   │   └── page.tsx
 │   │   │   │   │   ├── scan/
 │   │   │   │   │   │   └── page.tsx
 │   │   │   │   │   ├── layout.tsx
@@ -107,35 +130,63 @@ Freebyzone-core/
 │   │   │   │   └── not-found.tsx
 │   │   │   ├── components/
 │   │   │   │   ├── dashboard/
+│   │   │   │   │   ├── add-items.tsx
 │   │   │   │   │   ├── dashboard-frame.tsx
 │   │   │   │   │   ├── dashboard-nav.tsx
+│   │   │   │   │   ├── live-offer.tsx
+│   │   │   │   │   ├── notice.tsx
 │   │   │   │   │   ├── offer-form.tsx
+│   │   │   │   │   ├── offers-table.tsx
+│   │   │   │   │   ├── plan-choice.tsx
 │   │   │   │   │   ├── qr-camera.tsx
 │   │   │   │   │   ├── review-board.tsx
-│   │   │   │   │   ├── sample-note.tsx
+│   │   │   │   │   ├── room-form.tsx
+│   │   │   │   │   ├── room-pictures.tsx
+│   │   │   │   │   ├── room-plan.tsx
 │   │   │   │   │   ├── scanner.tsx
-│   │   │   │   │   ├── shop-owner-form.tsx
-│   │   │   │   │   ├── today-board.tsx
+│   │   │   │   │   ├── search-form.tsx
+│   │   │   │   │   ├── shop-form.tsx
+│   │   │   │   │   ├── tabs.tsx
 │   │   │   │   │   └── visits-chart.tsx
 │   │   │   │   ├── auth-page.tsx
-│   │   │   │   ├── claim-button.tsx
+│   │   │   │   ├── category-art.tsx
+│   │   │   │   ├── choice.tsx
+│   │   │   │   ├── claim-panel.tsx
+│   │   │   │   ├── claim-ticket.tsx
+│   │   │   │   ├── confirm-button.tsx
+│   │   │   │   ├── confirm-prize.tsx
+│   │   │   │   ├── draw-proof.tsx
 │   │   │   │   ├── field.tsx
 │   │   │   │   ├── form-message.tsx
 │   │   │   │   ├── join-form.tsx
 │   │   │   │   ├── login-form.tsx
 │   │   │   │   ├── logout-button.tsx
-│   │   │   │   ├── offer-art.tsx
 │   │   │   │   ├── offer-card.tsx
+│   │   │   │   ├── offer-list.tsx
+│   │   │   │   ├── offer-picture.tsx
+│   │   │   │   ├── pager.tsx
 │   │   │   │   ├── password-field.tsx
+│   │   │   │   ├── photo.tsx
+│   │   │   │   ├── plan-list.tsx
+│   │   │   │   ├── qr-code.tsx
+│   │   │   │   ├── room-card.tsx
+│   │   │   │   ├── room-picture.tsx
+│   │   │   │   ├── section-title.tsx
+│   │   │   │   ├── select.tsx
 │   │   │   │   ├── session-provider.tsx
 │   │   │   │   ├── site-footer.tsx
 │   │   │   │   ├── site-frame.tsx
-│   │   │   │   └── site-header.tsx
+│   │   │   │   ├── site-header.tsx
+│   │   │   │   ├── text-area.tsx
+│   │   │   │   ├── use-action.ts
+│   │   │   │   └── use-server-time.ts
 │   │   │   ├── lib/
-│   │   │   │   ├── sample/
+│   │   │   │   ├── api/
 │   │   │   │   │   ├── admin.ts
-│   │   │   │   │   ├── claims.ts
-│   │   │   │   │   └── shop.ts
+│   │   │   │   │   ├── mine.ts
+│   │   │   │   │   ├── public.ts
+│   │   │   │   │   ├── read.ts
+│   │   │   │   │   └── types.ts
 │   │   │   │   ├── session/
 │   │   │   │   │   ├── cookies.ts
 │   │   │   │   │   ├── refresh.test.ts
@@ -144,6 +195,7 @@ Freebyzone-core/
 │   │   │   │   │   ├── status.ts
 │   │   │   │   │   ├── tokens.ts
 │   │   │   │   │   └── user.ts
+│   │   │   │   ├── admin-actions.ts
 │   │   │   │   ├── api-client.ts
 │   │   │   │   ├── auth-api.ts
 │   │   │   │   ├── auth-schemas.ts
@@ -151,16 +203,23 @@ Freebyzone-core/
 │   │   │   │   ├── dashboard.test.ts
 │   │   │   │   ├── dates.ts
 │   │   │   │   ├── env.ts
+│   │   │   │   ├── form-problems.ts
 │   │   │   │   ├── gateway-paths.ts
 │   │   │   │   ├── gateway.ts
+│   │   │   │   ├── looks.ts
 │   │   │   │   ├── offer-form.ts
-│   │   │   │   ├── offers.ts
+│   │   │   │   ├── offer-text.test.ts
+│   │   │   │   ├── offer-text.ts
 │   │   │   │   ├── phone.ts
+│   │   │   │   ├── query.ts
 │   │   │   │   ├── request-guard.ts
 │   │   │   │   ├── roles.test.ts
 │   │   │   │   ├── roles.ts
+│   │   │   │   ├── room-text.ts
 │   │   │   │   ├── safe-path.ts
 │   │   │   │   ├── security.test.ts
+│   │   │   │   ├── shop-form.ts
+│   │   │   │   ├── shrink-picture.ts
 │   │   │   │   ├── test-message.test.ts
 │   │   │   │   └── test-message.ts
 │   │   │   └── proxy.ts
