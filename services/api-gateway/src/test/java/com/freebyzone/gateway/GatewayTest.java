@@ -73,6 +73,12 @@ class GatewayTest {
         client.get().uri(path).exchange().expectStatus().isUnauthorized();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness"})
+    void healthChecksNeedNoLogin(String path) {
+        client.get().uri(path).exchange().expectStatus().isOk();
+    }
+
     @Test
     void changesNeedALogin() {
         client.post().uri("/api/offers").exchange().expectStatus().isUnauthorized();

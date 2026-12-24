@@ -1,0 +1,10 @@
+apiVersion: v2
+name: api-gateway
+description: Checks tokens and sends requests to the right service
+type: application
+version: 1.0.0
+appVersion: dev
+dependencies:
+  - name: common
+    version: 1.0.0
+    repository: file://../common

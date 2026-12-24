@@ -1,0 +1,10 @@
+apiVersion: v2
+name: web
+description: Website for customers, shops and admins
+type: application
+version: 1.0.0
+appVersion: dev
+dependencies:
+  - name: common
+    version: 1.0.0
+    repository: file://../common

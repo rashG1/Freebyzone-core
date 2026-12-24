@@ -1,0 +1,25 @@
+name: Auth service
+
+on:
+  push:
+    paths:
+      - services/auth-service/**
+      - .mvn/**
+      - mvnw
+      - .dockerignore
+      - .github/workflows/auth-service.yml
+      - .github/workflows/java-service.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auth-service:
+    uses: ./.github/workflows/java-service.yml
+    with:
+      service: auth-service

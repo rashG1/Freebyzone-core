@@ -1,0 +1,12 @@
+kube_context = "docker-desktop"
+image_tag    = "dev"
+
+core_settings = {
+  CLAIM_JOB_WORKERS = "5"
+}
+
+plans = {
+  free = {
+    live-offers = 3
+  }
+}
