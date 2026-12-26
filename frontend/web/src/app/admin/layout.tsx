@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 
 const links = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/shops", label: "Shops" },
-  { href: "/admin/rooms", label: "Rooms" },
-  { href: "/admin/offers", label: "Offers" },
-  { href: "/admin/users", label: "People" },
+  { href: "/admin", label: "Approve shops" },
+  { href: "/admin/accounts", label: "Review accounts" },
+  { href: "/admin/owners", label: "Add a shop owner" },
   { href: "/", label: "Open the public site" },
 ];
 

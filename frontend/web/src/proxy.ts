@@ -33,5 +33,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api/auth/(?:login|register|logout)|api/images/|_next/static|_next/image|favicon.ico|icon.svg).*)"],
+  matcher: ["/((?!api/auth/(?:login|register|logout)|_next/static|_next/image|favicon.ico|icon.svg).*)"],
 };

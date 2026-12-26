@@ -1,52 +1,39 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { QrCamera } from "@/components/dashboard/qr-camera";
 import { FormMessage } from "@/components/form-message";
-import { useAction } from "@/components/use-action";
-import { scannedClaimType, type ScannedClaim } from "@/lib/api/types";
-import { whenLabel } from "@/lib/dates";
-import { cleanCode, conditionList, refusal } from "@/lib/offer-text";
+import { QrCamera } from "@/components/dashboard/qr-camera";
+import { checkClaim, cleanCode, sampleCodes, type ClaimResult } from "@/lib/sample/claims";
 
-type Step = { name: "ready" } | { name: "used"; title: string } | { name: "refused"; reason?: string } | { name: "found"; code: string; claim: ScannedClaim };
+type Step = { name: "ready" } | { name: "used" } | { name: "result"; code: string; claim: ClaimResult };
 
 export function Scanner() {
-  const { busy, problem, send, setProblem } = useAction();
   const [step, setStep] = useState<Step>({ name: "ready" });
   const [camera, setCamera] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const [used, setUsed] = useState<ReadonlySet<string>>(new Set());
 
-  async function check(value: string) {
+  function check(code: string) {
     setCamera(false);
-    const code = cleanCode(value);
-    if (!code) return setProblem("Type the code from the customer's phone.");
-    const found = await send("POST", "redemptions/check", { code });
-    if (!found) return setStep({ name: "refused" });
-    const claim = scannedClaimType.parse(found);
-    const reason = refusal(claim);
-    setStep(reason ? { name: "refused", reason } : { name: "found", code, claim });
-  }
-
-  async function use(code: string) {
-    const used = await send("POST", "redemptions", { code });
-    setStep(used ? { name: "used", title: scannedClaimType.parse(used).title } : { name: "refused" });
+    setProblem(undefined);
+    setStep({ name: "result", code: cleanCode(code), claim: checkClaim(code, used) });
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void check(String(new FormData(event.currentTarget).get("code") ?? ""));
+    const code = String(new FormData(event.currentTarget).get("code") ?? "");
+    if (cleanCode(code)) check(code);
+    else setProblem("Type the code from the customer's phone.");
   }
 
-  function next() {
-    setProblem(undefined);
-    setStep({ name: "ready" });
-  }
+  const next = () => setStep({ name: "ready" });
 
   if (step.name === "used") {
     return (
       <div role="status" className="flex flex-col gap-4 rounded-xl bg-info p-5 text-white">
         <Mark ok />
-        <h1 className="text-5xl">Done, give it</h1>
-        <p className="wrap-anywhere">{step.title}. This code can&apos;t be used again.</p>
+        <h1 className="text-5xl">Done, enjoy it</h1>
+        <p>This QR code can&apos;t be used again.</p>
         <button type="button" onClick={next} className="btn bg-white text-lg text-ink">
           Scan the next one
         </button>
@@ -54,32 +41,34 @@ export function Scanner() {
     );
   }
 
-  if (step.name === "found") {
+  if (step.name === "result" && step.claim.status === "valid") {
     return (
       <div role="status" className="flex flex-col gap-4 rounded-xl bg-ticket p-5">
-        <h1 className="text-5xl wrap-anywhere">{step.claim.title}</h1>
-        <ul className="list-disc space-y-1 pl-5 wrap-anywhere">
-          {conditionList(step.claim.conditions).map((condition) => (
-            <li key={condition}>{condition}</li>
-          ))}
-        </ul>
-        <p>This code works until {whenLabel(step.claim.useUntil)}.</p>
-        <button type="button" disabled={busy} onClick={() => use(step.code)} className="btn bg-ink text-lg text-white">
-          {busy ? "Saving" : "Mark as used"}
+        <h1 className="text-5xl">{step.claim.title}</h1>
+        <p>{step.claim.detail}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setUsed(new Set([...used, step.code]));
+            setStep({ name: "used" });
+          }}
+          className="btn bg-ink text-lg text-white"
+        >
+          Mark as used
         </button>
-        <button type="button" disabled={busy} onClick={next} className="min-h-11 font-semibold underline">
+        <button type="button" onClick={next} className="min-h-11 font-semibold underline">
           Cancel, don&apos;t use it yet
         </button>
       </div>
     );
   }
 
-  if (step.name === "refused") {
+  if (step.name === "result") {
     return (
       <div role="alert" className="flex flex-col gap-4 rounded-xl bg-tint p-5">
         <Mark />
-        <h1 className="text-5xl">Don&apos;t give it</h1>
-        <p>{step.reason ?? problem}</p>
+        <h1 className="text-5xl">{step.claim.title}</h1>
+        <p>{step.claim.detail}</p>
         <button type="button" onClick={next} className="btn bg-ink text-lg text-white">
           Scan another code
         </button>
@@ -102,7 +91,6 @@ export function Scanner() {
       )}
       <button
         type="button"
-        disabled={busy}
         onClick={() => {
           setProblem(undefined);
           setCamera(!camera);
@@ -124,14 +112,15 @@ export function Scanner() {
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            placeholder="K7M4 QX2P"
+            placeholder="K7M 4QX"
             className="h-12 min-w-0 flex-1 rounded-md border-2 border-field px-3.5 tracking-widest uppercase"
           />
-          <button type="submit" disabled={busy} className="btn bg-ink text-white">
-            {busy ? "Checking" : "Check"}
+          <button type="submit" className="btn bg-ink text-white">
+            Check
           </button>
         </div>
       </form>
+      <p className="text-[15px] text-muted">Sample codes to try: {sampleCodes.join(", ")}</p>
     </div>
   );
 }

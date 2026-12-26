@@ -16,22 +16,6 @@ spring:
     password: ${AUTH_DB_PASSWORD}
     hikari:
       maximum-pool-size: ${AUTH_DB_POOL_SIZE:10}
-  rabbitmq:
-    host: ${AUTH_RABBIT_HOST:localhost}
-    port: ${AUTH_RABBIT_PORT:5672}
-    username: ${AUTH_RABBIT_USER:fzc}
-    password: ${AUTH_RABBIT_PASSWORD}
-    publisher-confirm-type: correlated
-    listener:
-      simple:
-        default-requeue-rejected: false
-        missing-queues-fatal: false
-        retry:
-          enabled: true
-          initial-interval: 500ms
-          multiplier: 2
-          max-interval: 10s
-          max-retries: 5
   security:
     oauth2:
       resourceserver:
@@ -42,9 +26,6 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
-    properties:
-      hibernate:
-        default_batch_fetch_size: 50
 
 logging:
   pattern:
@@ -60,12 +41,6 @@ freebyzone:
     encryption-public-key: ${JWE_PUBLIC_KEY:file:./keys/encryption-public.pem}
     sms-provider: ${SMS_PROVIDER:none}
     first-admin-phone: ${FIRST_ADMIN_PHONE:}
-    list-size: ${USER_LIST_SIZE:20}
-  events:
-    exchange: ${EVENT_EXCHANGE:freebyzone.events}
-    send-every: 1s
-    batch-size: 100
-    confirm-timeout: 5s
 
 management:
   endpoints:

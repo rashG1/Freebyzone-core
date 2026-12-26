@@ -14,7 +14,6 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   agentRules: false,
   experimental: { agentUpgrade: false },
-  images: { localPatterns: [{ pathname: "/api/images/*", search: "" }] },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 
